@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="AssistService/AssistService.csproj" />
+  <Project Path="GeneralUI/GeneralUI.csproj" />
+</Solution>
