@@ -1,14 +1,11 @@
-﻿using Prism.Ioc;
+using System.Windows.Input;
+using Prism.Commands;
 using Prism.Mvvm;
-using Prism.Regions;
 
 namespace GeneralUI.ViewModels
 {
     public class MainWindowViewModel : BindableBase
     {
-        internal readonly IRegionManager regionManager;
-
-
         private string _title = "Prism Application";
         public string Title
         {
@@ -16,9 +13,43 @@ namespace GeneralUI.ViewModels
             set { SetProperty(ref _title, value); }
         }
 
-        public MainWindowViewModel(IContainerProvider _containerProvider)
+        private bool _sidebarVisible = false;
+        public bool SidebarVisible
         {
-            regionManager = _containerProvider.Resolve<IRegionManager>();
+            get { return _sidebarVisible; }
+            set { SetProperty(ref _sidebarVisible, value); }
+        }
+
+        // 侧边栏切换命令
+        private DelegateCommand _toggleSidebarCommand;
+        public DelegateCommand ToggleSidebarCommand => _toggleSidebarCommand ??= new DelegateCommand(() =>
+        {
+            SidebarVisible = !SidebarVisible;
+        });
+
+        // 主页导航命令
+        private DelegateCommand _homeCommand;
+        public DelegateCommand HomeCommand => _homeCommand ??= new DelegateCommand(() =>
+        {
+            // TODO: 切换到主页Region
+        });
+
+        // 参数配置导航命令
+        private DelegateCommand _paramsConfigCommand;
+        public DelegateCommand ParamsConfigCommand => _paramsConfigCommand ??= new DelegateCommand(() =>
+        {
+            // TODO: 切换到参数配置Region
+        });
+
+        // 料号导航命令
+        private DelegateCommand _materialCommand;
+        public DelegateCommand MaterialCommand => _materialCommand ??= new DelegateCommand(() =>
+        {
+            // TODO: 切换到料号Region
+        });
+
+        public MainWindowViewModel()
+        {
         }
     }
 }

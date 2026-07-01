@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
-using AssistService.Wpf_Service;
-using GeneralUI.ViewModels;
+using System.Windows.Input;
 
 namespace GeneralUI.Views
 {
@@ -14,30 +13,47 @@ namespace GeneralUI.Views
         {
             InitializeComponent();
         }
+
+        // 最小化
+        private void Minimize_Click(object sender, RoutedEventArgs e)
+        {
+            WindowState = WindowState.Minimized;
+        }
+
+        // 最大化/还原切换
+        private void MaximizeRestore_Click(object sender, RoutedEventArgs e)
+        {
+            WindowState = (WindowState == WindowState.Maximized)
+                ? WindowState.Normal
+                : WindowState.Maximized;
+        }
+
+        // 关闭
+        private void Close_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
+        }
+
+        // 拖拽移动窗口
+        protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
+        {
+            if (e.GetPosition(this).Y < 32)
+            {
+                DragMove();
+            }
+            base.OnMouseLeftButtonDown(e);
+        }
+
         protected override void OnClosing(CancelEventArgs e)
         {
             if (MessageBox.Show("你确定关闭软件吗?", "确认", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes)
             {
-                // 直接触发当前活动页面的保存逻辑(在窗口销毁前执行)
-                try
-                {
-                    if (DataContext is MainWindowViewModel vm)
-                    {
-                        foreach (var view in vm.regionManager.Regions["ContentRegion"].ActiveViews)
-                        {
-                            if (view is FrameworkElement fe && fe.DataContext is NavigationViewModel navVm)
-                            {
-                                navVm.OnNavigatedFrom(null!);
-                            }
-                        }
-                    }
-                }
-                catch { /* 关闭前保存失败不阻止退出 */ }
+                // TODO: 在此添加关闭前的保存逻辑
             }
             else
             {
                 e.Cancel = true;
-                return;  // 关键修复:取消关闭时提前返回,不调用 base.OnClosing(e)
+                return;
             }
             base.OnClosing(e);
         }
