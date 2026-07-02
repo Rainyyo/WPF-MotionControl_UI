@@ -1,11 +1,15 @@
 using System.Windows.Input;
 using Prism.Commands;
+using Prism.Ioc;
 using Prism.Mvvm;
+using Prism.Regions;
 
 namespace GeneralUI.ViewModels
 {
     public class MainWindowViewModel : BindableBase
     {
+        private readonly IRegionManager regionManager;
+
         private string _title = "Prism Application";
         public string Title
         {
@@ -19,7 +23,13 @@ namespace GeneralUI.ViewModels
             get { return _sidebarVisible; }
             set { SetProperty(ref _sidebarVisible, value); }
         }
+        private DelegateCommand _AppLoadedEventCommand;
+        public DelegateCommand AppLoadedEventCommand => _AppLoadedEventCommand ??= new DelegateCommand(() =>
+        {
+            // TODO: 实现命令逻辑
+            regionManager.Regions["ContentRegion"].RequestNavigate("HomePage");
 
+        });
         // 侧边栏切换命令
         private DelegateCommand _toggleSidebarCommand;
         public DelegateCommand ToggleSidebarCommand => _toggleSidebarCommand ??= new DelegateCommand(() =>
@@ -48,8 +58,9 @@ namespace GeneralUI.ViewModels
             // TODO: 切换到料号Region
         });
 
-        public MainWindowViewModel()
+        public MainWindowViewModel(IRegionManager _regionManager, IContainerProvider containerProvider)
         {
+            regionManager = _regionManager;
         }
     }
 }

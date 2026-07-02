@@ -1,7 +1,9 @@
 using System;
 using System.Threading;
 using System.Windows;
+using GeneralUI.ViewModels.Page;
 using GeneralUI.Views;
+using GeneralUI.Views.Page;
 using Prism.Ioc;
 
 namespace GeneralUI
@@ -40,7 +42,7 @@ namespace GeneralUI
 
         protected override void RegisterTypes(IContainerRegistry containerRegistry)
         {
-
+            containerRegistry.RegisterForNavigation<HomePage, HomePageViewModel>();
         }
 
     }
