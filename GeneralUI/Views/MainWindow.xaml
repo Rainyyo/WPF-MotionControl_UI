@@ -113,9 +113,9 @@
         </Style>
     </Window.Resources>
     <i:Interaction.Triggers>
-        <i:EventTrigger EventName="Loaded">
+        <!--<i:EventTrigger EventName="Loaded">
             <i:InvokeCommandAction Command="{Binding AppLoadedEventCommand}" />
-        </i:EventTrigger>
+        </i:EventTrigger>-->
         <i:EventTrigger EventName="Closed">
             <i:InvokeCommandAction Command="{Binding AppClosedEventCommand}" />
         </i:EventTrigger>
@@ -133,23 +133,77 @@
         <Border Grid.Row="0" Background="#1E293B">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
                 <!--  左侧：应用名 + 版本号  -->
-                <TextBlock
+                <Border
+                    Grid.Column="0"
+                    Padding="16,0"
+                    VerticalAlignment="Center">
+                    <TextBlock
+                        FontSize="16"
+                        FontWeight="Bold"
+                        Foreground="#FFFFFF">
+                        <Run Text="{Binding Title}" />
+                        <Run
+                            FontSize="11"
+                            FontWeight="Normal"
+                            Foreground="#64748B"
+                            Text="{Binding Version, StringFormat=v{0}}" />
+                    </TextBlock>
+                </Border>
+                <!--<TextBlock
                     Grid.Column="0"
                     Margin="16,0,0,0"
                     VerticalAlignment="Center"
                     FontSize="14"
                     FontWeight="SemiBold"
-                    Foreground="White"
-                    Text="GuixiangAIUI v1.5" />
-
+                    Foreground="White">
+                    <TextBlock.Text>
+                        <MultiBinding StringFormat="{}{0} v{1} ">
+                            <Binding Path="Title" />
+                            <Binding Path="Version" />
+                        </MultiBinding>
+                    </TextBlock.Text>
+                </TextBlock>-->
+                <!--<TextBlock
+                    Grid.Column="1"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    FontSize="14"
+                    FontWeight="SemiBold"
+                    Foreground="White">
+                    <TextBlock.Text>
+                        <MultiBinding StringFormat="当前料号：{0} ">
+                            <Binding Path="CurPartNum" />
+                        </MultiBinding>
+                    </TextBlock.Text>
+                </TextBlock>-->
+                <StackPanel
+                    Grid.Column="1"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal">
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="13"
+                        Foreground="#94A3B8"
+                        Text="当前料号: " />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        Foreground="#2D7DD2"
+                        Text="{Binding CurPartNum}" />
+                </StackPanel>
                 <!--  右侧：窗口控制按钮  -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                <StackPanel
+                    Grid.Column="2"
+                    HorizontalAlignment="Right"
+                    Orientation="Horizontal">
                     <!--  最小化  -->
                     <Button Click="Minimize_Click" Style="{StaticResource WindowControlButton}">
                         <TextBlock

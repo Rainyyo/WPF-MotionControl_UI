@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using AssistService.Wpf_Service;
 using DryIoc;
+using Prism.Commands;
 using Prism.Ioc;
 using Prism.Regions;
 
@@ -12,6 +13,12 @@ namespace GeneralUI.ViewModels.Page
 {
     public class HomePageViewModel : NavigationViewModel
     {
+        private DelegateCommand _clickCMD;
+        public DelegateCommand ClickCMD => _clickCMD ??= new DelegateCommand(() =>
+        {
+            // TODO: 实现命令逻辑
+
+        });
         public override void OnNavigatedFrom(NavigationContext navigationContext)
         {
             

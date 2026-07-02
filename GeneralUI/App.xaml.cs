@@ -32,7 +32,6 @@ namespace GeneralUI
 
         protected override Window CreateShell()
         {
-            //return Container.Resolve<SplashWindow>();
             return Container.Resolve<MainWindow>();
         }
 
@@ -40,6 +39,10 @@ namespace GeneralUI
         {
             Application.Current.MainWindow = shell;
             shell.Show();
+            shell.Hide();
+
+            var splashWindow = Container.Resolve<SplashWindow>();
+            splashWindow.Show();
         }
 
         protected override void RegisterTypes(IContainerRegistry containerRegistry)
@@ -49,6 +52,7 @@ namespace GeneralUI
 
             containerRegistry.RegisterForNavigation<HomePage, HomePageViewModel>();
             containerRegistry.RegisterForNavigation<SidebarPage, SidebarPageViewModel>();
+            containerRegistry.RegisterForNavigation<PartNumPage, PartNumPageViewModel>();
 
         }
 
