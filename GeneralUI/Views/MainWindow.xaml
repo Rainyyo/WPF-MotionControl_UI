@@ -240,7 +240,6 @@
             <!--  右侧边栏面板  -->
             <Border
                 Grid.Column="1"
-                prism:RegionManager.RegionName="SidebarRegion"
                 Background="#F9FAFB"
                 BorderBrush="#E5E7EB"
                 BorderThickness="1,0,0,0">
@@ -254,7 +253,7 @@
                         </Style.Triggers>
                     </Style>
                 </Border.Style>
-
+                <ContentControl prism:RegionManager.RegionName="SidebarRegion" />
             </Border>
         </Grid>
 

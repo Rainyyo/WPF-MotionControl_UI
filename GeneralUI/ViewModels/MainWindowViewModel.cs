@@ -1,3 +1,5 @@
+using System;
+using System.Windows;
 using System.Windows.Input;
 using Prism.Commands;
 using Prism.Ioc;
@@ -27,7 +29,11 @@ namespace GeneralUI.ViewModels
         public DelegateCommand AppLoadedEventCommand => _AppLoadedEventCommand ??= new DelegateCommand(() =>
         {
             // TODO: 实现命令逻辑
-            regionManager.Regions["ContentRegion"].RequestNavigate("HomePage");
+            Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                regionManager.RequestNavigate("ContentRegion", "HomePage");
+                regionManager.RequestNavigate("SidebarRegion", "SidebarPage");
+            }), System.Windows.Threading.DispatcherPriority.ContextIdle);
 
         });
         // 侧边栏切换命令
@@ -62,8 +68,8 @@ namespace GeneralUI.ViewModels
         public MainWindowViewModel(IRegionManager _regionManager, IContainerProvider containerProvider)
         {
             regionManager = _regionManager;
-            regionManager.Regions["ContentRegion"].RequestNavigate("HomePage");
-            regionManager.Regions["SidebarVisible"].RequestNavigate("SidebarPage");
+            //regionManager.Regions["ContentRegion"].RequestNavigate("HomePage");
+            //regionManager.Regions["SidebarVisible"].RequestNavigate("SidebarPage");
         }
     }
 }

@@ -12,7 +12,6 @@ namespace AssistService.Wpf_Service
     public class NavigationViewModel : BindableBase, INavigationAware
     {
         public readonly IContainerProvider containerProvider;
-        public readonly IDialogService dialogService;
         public readonly IEventAggregator aggregator;
         public readonly IDialogHostService dialogHostService;
 
@@ -20,7 +19,6 @@ namespace AssistService.Wpf_Service
         {
             containerProvider = _containerProvider;
             aggregator = containerProvider.Resolve<IEventAggregator>();
-            dialogService = containerProvider.Resolve<IDialogService>();
             dialogHostService = containerProvider.Resolve<IDialogHostService>();
         }
         public virtual bool IsNavigationTarget(NavigationContext navigationContext)
