@@ -16,8 +16,6 @@ namespace GeneralUI.Views
 
         public int CurrentProgress { get; private set; }
 
-        private DispatcherTimer? _switchTimer;
-
         public SplashWindow(IEventAggregator aggregator)
         {
             _aggregator = aggregator;
@@ -90,6 +88,7 @@ namespace GeneralUI.Views
                     //_switchTimer.Start();
 
                     _aggregator.SendMessage("ok", "load");
+                    ShowMainWindow();
                     Close();
                 }
             });

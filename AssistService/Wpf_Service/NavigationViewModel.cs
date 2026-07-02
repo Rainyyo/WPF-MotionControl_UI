@@ -14,11 +14,13 @@ namespace AssistService.Wpf_Service
         public readonly IContainerProvider containerProvider;
         public readonly IEventAggregator aggregator;
         public readonly IDialogHostService dialogHostService;
+        public readonly IDialogService dialogService;
 
         public NavigationViewModel(IContainerProvider _containerProvider)
         {
             containerProvider = _containerProvider;
             aggregator = containerProvider.Resolve<IEventAggregator>();
+            dialogService = containerProvider.Resolve<IDialogService>();
             dialogHostService = containerProvider.Resolve<IDialogHostService>();
         }
         public virtual bool IsNavigationTarget(NavigationContext navigationContext)

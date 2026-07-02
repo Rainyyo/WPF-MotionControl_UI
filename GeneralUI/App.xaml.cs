@@ -3,7 +3,9 @@ using System.Threading;
 using System.Windows;
 using AssistService.Wpf_Service;
 using GeneralUI.ViewModels.Page;
+using GeneralUI.ViewModels.Dialog;
 using GeneralUI.Views;
+using GeneralUI.Views.Dialog;
 using GeneralUI.Views.Page;
 using Prism.Ioc;
 
@@ -48,6 +50,7 @@ namespace GeneralUI
         protected override void RegisterTypes(IContainerRegistry containerRegistry)
         {
             containerRegistry.Register<IDialogHostService, DialogHostService>();
+            containerRegistry.RegisterDialog<AddNewPartNumView, AddNewPartNumViewModel>();
 
 
             containerRegistry.RegisterForNavigation<HomePage, HomePageViewModel>();
