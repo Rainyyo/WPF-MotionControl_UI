@@ -227,8 +227,8 @@
         <!--  中间主内容区  -->
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="3*" />
-                <ColumnDefinition Width="1.8*" />
+                <ColumnDefinition />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <!--  主内容区  -->
@@ -240,6 +240,7 @@
             <!--  右侧边栏面板  -->
             <Border
                 Grid.Column="1"
+                prism:RegionManager.RegionName="SidebarRegion"
                 Background="#F9FAFB"
                 BorderBrush="#E5E7EB"
                 BorderThickness="1,0,0,0">
@@ -253,13 +254,7 @@
                         </Style.Triggers>
                     </Style>
                 </Border.Style>
-                <TextBlock
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    FontSize="14"
-                    FontWeight="SemiBold"
-                    Foreground="#6B7280"
-                    Text="侧  边  栏" />
+
             </Border>
         </Grid>
 

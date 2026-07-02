@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Windows;
+using AssistService.Wpf_Service;
 using GeneralUI.ViewModels.Page;
 using GeneralUI.Views;
 using GeneralUI.Views.Page;
@@ -31,7 +32,8 @@ namespace GeneralUI
 
         protected override Window CreateShell()
         {
-            return Container.Resolve<SplashWindow>();
+            //return Container.Resolve<SplashWindow>();
+            return Container.Resolve<MainWindow>();
         }
 
         protected override void InitializeShell(Window shell)
@@ -42,7 +44,12 @@ namespace GeneralUI
 
         protected override void RegisterTypes(IContainerRegistry containerRegistry)
         {
+            containerRegistry.Register<IDialogHostService, DialogHostService>();
+
+
             containerRegistry.RegisterForNavigation<HomePage, HomePageViewModel>();
+            containerRegistry.RegisterForNavigation<SidebarPage, SidebarPageViewModel>();
+
         }
 
     }

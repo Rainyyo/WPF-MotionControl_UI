@@ -35,6 +35,7 @@ namespace GeneralUI.ViewModels
         public DelegateCommand ToggleSidebarCommand => _toggleSidebarCommand ??= new DelegateCommand(() =>
         {
             SidebarVisible = !SidebarVisible;
+           
         });
 
         // 主页导航命令
@@ -61,6 +62,8 @@ namespace GeneralUI.ViewModels
         public MainWindowViewModel(IRegionManager _regionManager, IContainerProvider containerProvider)
         {
             regionManager = _regionManager;
+            regionManager.Regions["ContentRegion"].RequestNavigate("HomePage");
+            regionManager.Regions["SidebarVisible"].RequestNavigate("SidebarPage");
         }
     }
 }
