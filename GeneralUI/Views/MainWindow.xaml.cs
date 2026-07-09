@@ -1,12 +1,15 @@
+using HandyControl.Tools.Extension;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
-
+using MessageBox = HandyControl.Controls.MessageBox;
 namespace GeneralUI.Views
 {
     /// <summary>
     /// Interaction logic for MainWindow.xaml
     /// </summary>
+    /// 
+
     public partial class MainWindow : Window
     {
         public MainWindow()
@@ -46,7 +49,7 @@ namespace GeneralUI.Views
 
         protected override void OnClosing(CancelEventArgs e)
         {
-            if (MessageBox.Show("你确定关闭软件吗?", "确认", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes)
+            if( MessageBox.Show("你确定关闭软件吗?", "关闭", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
             {
                 // TODO: 在此添加关闭前的保存逻辑
             }
