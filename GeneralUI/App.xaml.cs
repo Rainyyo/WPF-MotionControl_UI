@@ -1,13 +1,18 @@
-using System;
-using System.Threading;
-using System.Windows;
-using AssistService.Wpf_Service;
-using GeneralUI.ViewModels.Page;
+using GeneralMotionControlProject.Common.Services;
+using GeneralMotionControlProject.WPF.Services;
+using GeneralUI.Data.MainDb;
+using GeneralUI.Data.MDb;
+using GeneralUI.Service;
 using GeneralUI.ViewModels.Dialog;
+using GeneralUI.ViewModels.Page;
 using GeneralUI.Views;
 using GeneralUI.Views.Dialog;
 using GeneralUI.Views.Page;
+using Microsoft.EntityFrameworkCore;
 using Prism.Ioc;
+using System;
+using System.Threading;
+using System.Windows;
 
 namespace GeneralUI
 {
@@ -49,11 +54,21 @@ namespace GeneralUI
 
         protected override void RegisterTypes(IContainerRegistry containerRegistry)
         {
+            containerRegistry.Register<MainDbContext>();
+            containerRegistry.Register<MDbContext>();
+
+            containerRegistry.RegisterSingleton<IPLCService, PLCService>("PLC");
+            //containerRegistry.RegisterSingleton<IServoModbusService, ServoModbusService>("ServoModbus");
+            containerRegistry.RegisterSingleton<IAxisCardService, AxisCardService>("GTSCard");
+            containerRegistry.RegisterSingleton<IHIKCameraService, HIKCameraService>("LeftCamera");
+            containerRegistry.RegisterSingleton<IHIKCameraService, HIKCameraService>("RightCamera");
+
             containerRegistry.Register<IDialogHostService, DialogHostService>();
             containerRegistry.RegisterDialog<AddNewPartNumView, AddNewPartNumViewModel>();
 
 
             containerRegistry.RegisterForNavigation<HomePage, HomePageViewModel>();
+            containerRegistry.RegisterForNavigation<AxisJogPage, AxisJogPageViewModel>();
             containerRegistry.RegisterForNavigation<SidebarPage, SidebarPageViewModel>();
             containerRegistry.RegisterForNavigation<PartNumPage, PartNumPageViewModel>();
 

@@ -113,9 +113,9 @@
         </Style>
     </Window.Resources>
     <i:Interaction.Triggers>
-        <!--<i:EventTrigger EventName="Loaded">
+        <i:EventTrigger EventName="Loaded">
             <i:InvokeCommandAction Command="{Binding AppLoadedEventCommand}" />
-        </i:EventTrigger>-->
+        </i:EventTrigger>
         <i:EventTrigger EventName="Closed">
             <i:InvokeCommandAction Command="{Binding AppClosedEventCommand}" />
         </i:EventTrigger>

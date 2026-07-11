@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using AssistService.Wpf_Service;
+using GeneralMotionControlProject.WPF;
 using Microsoft.Xaml.Behaviors.Core;
 using Prism.Ioc;
 

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
-using AssistService.Wpf_Service;
+using GeneralMotionControlProject.WPF;
 using Prism.Commands;
 using Prism.Ioc;
 using Prism.Services.Dialogs;

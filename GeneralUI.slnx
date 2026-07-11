@@ -1,4 +1,4 @@
 <Solution>
-  <Project Path="AssistService/AssistService.csproj" />
+  <Project Path="GeneralUI.Data/GeneralUI.Data.csproj" Id="aa903b11-941d-4e15-9a26-9e9cdaa01480" />
   <Project Path="GeneralUI/GeneralUI.csproj" />
 </Solution>

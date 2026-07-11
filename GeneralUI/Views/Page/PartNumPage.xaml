@@ -123,6 +123,12 @@
                             CommandParameter="{Binding ElementName=listView, Path=SelectedItem}"
                             Content="备份"
                             Style="{StaticResource SideButtonStyle}" />
+                        <Button
+     Background="#64748B"
+     Command="{Binding BackupCommand}"
+     CommandParameter="{Binding ElementName=listView, Path=SelectedItem}"
+     Content=""
+     Style="{StaticResource SideButtonStyle}" />
                     </StackPanel>
                 </Border>
 

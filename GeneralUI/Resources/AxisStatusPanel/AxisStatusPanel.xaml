@@ -1,0 +1,48 @@
+﻿<UserControl
+    x:Class="AssistService.AxisResoures.AxisStatusPanel.AxisStatusPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+     xmlns:converters="clr-namespace:GeneralMotionControlProject.WPF.Converters;assembly=GeneralMotionControlProject.WPF"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+   
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:local="clr-namespace:GeneralMotionControlProject.WPF.Views;assembly=GeneralMotionControlProject.WPF"
+    d:DesignHeight="120"
+    d:DesignWidth="120"
+    mc:Ignorable="d">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <converters:BooleanToOpenCloseConverter x:Key="BooleanToOpenCloseConverter" />
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Grid DataContext="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type UserControl}}}">
+        <StackPanel>
+            <local:AxisStatusCell State="{Binding HomeState}" StateName="原点" />
+            <local:AxisStatusCell State="{Binding PosLimitState}" StateName="正极限" />
+            <local:AxisStatusCell State="{Binding NeglimitState}" StateName="负极限" />
+            <StackPanel Orientation="Horizontal">
+                <local:AxisStatusCell
+                    Width="60"
+                    State="{Binding AlmState}"
+                    StateName="报警" />
+                <Button
+                    Width="50"
+                    Command="{Binding ClearAlarmCommand}"
+                    CommandParameter="{Binding ClearAlarmCommandParameter}"
+                    Content="清除" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <local:AxisStatusCell
+                    Width="60"
+                    State="{Binding ServoOnState}"
+                    StateName="励磁" />
+                <Button
+                    Width="50"
+                    d:Content="开"
+                    Command="{Binding ServoOnCommand}"
+                    CommandParameter="{Binding ServoOnCommandParameter}"
+                    Content="{Binding ServoOnState, Converter={StaticResource BooleanToOpenCloseConverter}}" />
+            </StackPanel>
+            <local:AxisStatusCell State="{Binding MoveState}" StateName="定位中" />
+        </StackPanel>
+    </Grid>
+</UserControl>

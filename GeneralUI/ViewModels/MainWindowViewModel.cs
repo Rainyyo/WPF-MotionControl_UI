@@ -1,22 +1,63 @@
-using System;
-using System.Text;
-using System.Windows;
-using System.Windows.Input;
-using AssistService.Wpf_Service;
+using GeneralMotionControlProject.Axis;
+using GeneralMotionControlProject.Axis.googoltech.GTS;
+using GeneralMotionControlProject.Common.Services;
+using GeneralMotionControlProject.WPF.Extensions;
+using GeneralUI.Data.MainDb;
+using GeneralUI.Data.MDb;
+using GeneralUI.Model;
+using GeneralUI.Service;
 using GeneralUI.Views.Page;
+using HalconDotNet;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using MvCamCtrl.NET;
+using MvCamCtrl.NET.CameraParams;
+using Newtonsoft.Json;
+using NLog;
 using Prism.Commands;
 using Prism.Events;
 using Prism.Ioc;
 using Prism.Mvvm;
 using Prism.Regions;
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Input;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
+using MessageBox = HandyControl.Controls.MessageBox;
 
 namespace GeneralUI.ViewModels
 {
     public class MainWindowViewModel : BindableBase
     {
+        #region 变量
+        private static readonly Logger logger = LogManager.GetLogger("logmain");
+        private readonly IAxisCardService axisCardService;
         private readonly IEventAggregator aggregator;
         private readonly IRegionManager regionManager;
-        public string Title { get; set; } = "Prism Application";        
+        private readonly IServoModbusService servoModbus;
+        private readonly IPLCService pLC;
+        private readonly IHIKCameraService leftCamera;
+        private readonly IHIKCameraService rightCamera;
+        private CancellationTokenSource source1;
+        private bool isFiest = true;
+        private MainDbContext maindb;
+        private string ServoAbsCOM = "COM7", PlcIp = "127.0.0.1";
+        #endregion
+
+        #region 属性
+
+        public AxisParamClass HandParam1 { get; set; }
+        public AxisParamClass HandParam2 { get; set; }
+        public MPoint RightDelta { get; set; }
+        public MPoint LeftDelta { get; set; }
+        public string Title { get; set; } = "超声波焊接机";
         public string Version { get; set; } = "1.0.0";
         private bool _sidebarVisible = false;
         public bool SidebarVisible
@@ -24,23 +65,138 @@ namespace GeneralUI.ViewModels
             get { return _sidebarVisible; }
             set { SetProperty(ref _sidebarVisible, value); }
         }
-        private string _curPartNum="Test";
+        private string _curPartNum;
         public string CurPartNum
         {
             get { return _curPartNum; }
             set { SetProperty(ref _curPartNum, value); }
         }
+
+        #endregion
+        #region 方法绑定
         private DelegateCommand _AppLoadedEventCommand;
         public DelegateCommand AppLoadedEventCommand => _AppLoadedEventCommand ??= new DelegateCommand(() =>
         {
-            // TODO: 实现命令逻辑
+            logger.Info("软件打开");
+            try
+            {
+                List<AxisParm> axisParmList;
+                string jsonString = File.ReadAllText(System.IO.Path.Combine(System.AppDomain.CurrentDomain.BaseDirectory, "Top_A8.json"));
+                axisParmList = JsonConvert.DeserializeObject<List<AxisParm>>(jsonString);
+                axisCardService.A1 = axisParmList[0];
+                axisCardService.A2 = axisParmList[1];
+                axisCardService.A3 = axisParmList[2];
+                axisCardService.A4 = axisParmList[3];
+                axisCardService.A5 = axisParmList[4];
+                axisCardService.A6 = axisParmList[5];
+                axisCardService.A7 = axisParmList[6];
+                axisCardService.A8 = axisParmList[7];
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex);
+            }
+
+            bool gtsCardInitResult = axisCardService.Init(8, "Top_A8", "Top_A8");
+            if (!gtsCardInitResult)
+            {
+                logger.Error("轴卡初始化失败");
+            }
+            else
+            {
+                Task.Run(() =>
+                {
+                    var r = servoModbus.Connect(ServoAbsCOM);
+                    if (r)
+                    {
+                        try
+                        {
+                            {
+                                int pls = servoModbus.ReadInovance(2);
+                                var _rightDelta = JsonConvert.DeserializeObject<MPoint>(RightDelta.ToString());
+                                GTSCard.AxisPosSet(axisCardService.A6, pls * axisCardService.A6.Equiv - HandParam1.AbsY + _rightDelta.Y);
+                                GTSCard.AxisEncSet(axisCardService.A6, pls * axisCardService.A6.Equiv - HandParam1.AbsY + _rightDelta.Y);
+
+
+                                GTSCard.AxisSynchAxisPos(axisCardService.A6);
+                                GTSCard.SetSoftLimit(axisCardService.A6);
+
+                            }
+                            {
+                                int pls = servoModbus.ReadInovance(1);
+                                var _leftDelta = JsonConvert.DeserializeObject<MPoint>(LeftDelta.ToString());
+                                GTSCard.AxisPosSet(axisCardService.A2, pls * axisCardService.A2.Equiv - HandParam2.AbsY + _leftDelta.Y);
+                                GTSCard.AxisEncSet(axisCardService.A2, pls * axisCardService.A2.Equiv - HandParam2.AbsY + _leftDelta.Y);
+
+                                GTSCard.AxisSynchAxisPos(axisCardService.A2);
+                                GTSCard.SetSoftLimit(axisCardService.A2);
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            aggregator.SendMessage("ErrorLock;绝对值伺服读取出错", "Run");
+                            aggregator.SendMessage("绝对值伺服读取出错", "Print");
+
+                            logger.Error(ex);
+                        }
+                    }
+                    else
+                    {
+                        logger.Error("伺服位置端口连接失败");
+                        aggregator.SendMessage("伺服位置端口连接失败", "Print");
+                    }
+                });
+            }
+            Task.Run(() =>
+            {
+                var r = pLC.Connect(PlcIp);
+                if (r)
+                {
+                    System.Threading.Thread.Sleep(100);
+                }
+                aggregator.SendMessage($"PLC连接:{(r ? "成功" : "失败")}", "Print");
+                if (!r)
+                {
+                    logger.Error("PLC连接失败");
+                }
+            });
+            Task.Run(() =>
+            {
+                var r = leftCamera.OpenCamera(HandParam1.CameraIP);
+                //LeftCameraState = r;
+                if (!r)
+                {
+                    logger.Error("左相机连接失败");
+                }
+                aggregator.SendMessage($"左相机连接:{(r ? "成功" : "失败")}", "Print");
+                r = rightCamera.OpenCamera(HandParam2.CameraIP);
+                //RightCameraState = r;
+                if (!r)
+                {
+                    logger.Error("右相机连接失败");
+                }
+                aggregator.SendMessage($"右相机连接:{(r ? "成功" : "失败")}", "Print");
+            });
+            {
+                //读PLC
+                source1 = new CancellationTokenSource();
+                CancellationToken token = source1.Token;
+
+                //Task.Run(() => Run(token), token);
+            }
             {
                 Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
                   {
                       regionManager.RequestNavigate("ContentRegion", "HomePage");
-                      regionManager.RequestNavigate("SidebarRegion", "SidebarPage");
-                  }), System.Windows.Threading.DispatcherPriority.ContextIdle); 
+                      regionManager.RequestNavigate("SidebarRegion", "AxisJogPage");
+                  }), System.Windows.Threading.DispatcherPriority.ContextIdle);
             }
+
+        });
+        private DelegateCommand _AppClosedEventCommand;
+        public DelegateCommand AppClosedEventCommand => _AppClosedEventCommand ??= new DelegateCommand(() =>
+        {
+            // TODO: 实现命令逻辑
 
         });
         // 侧边栏切换命令
@@ -48,7 +204,7 @@ namespace GeneralUI.ViewModels
         public DelegateCommand ToggleSidebarCommand => _toggleSidebarCommand ??= new DelegateCommand(() =>
         {
             SidebarVisible = !SidebarVisible;
-           
+
         });
 
         // 主页导航命令
@@ -57,6 +213,7 @@ namespace GeneralUI.ViewModels
         {
             // TODO: 切换到主页Region
             regionManager.RequestNavigate("ContentRegion", "HomePage");
+            SidebarVisible = false;
         });
 
         // 参数配置导航命令
@@ -72,30 +229,234 @@ namespace GeneralUI.ViewModels
         {
             // TODO: 切换到料号Region            
             regionManager.RequestNavigate("ContentRegion", "PartNumPage");
+            SidebarVisible=false;
         });
-
+        #endregion
+        #region 构造函数
         public MainWindowViewModel(IRegionManager _regionManager, IContainerProvider containerProvider)
         {
             regionManager = _regionManager;
             aggregator = containerProvider.Resolve<IEventAggregator>();
-            aggregator.ResgiterMessageUI(arg => {
+            maindb = containerProvider.Resolve<MainDbContext>();
+
+            axisCardService = containerProvider.Resolve<IAxisCardService>("GTSCard");
+            pLC = containerProvider.Resolve<IPLCService>("PLC");
+            //servoModbus = containerProvider.Resolve<IServoModbusService>("ServoModbus");
+
+            leftCamera = containerProvider.Resolve<IHIKCameraService>("LeftCamera");
+            leftCamera.ImageQueue = new ConcurrentQueue<HObject>();
+            leftCamera.ImageCallback = ImageCallbackFunc1;
+
+            rightCamera = containerProvider.Resolve<IHIKCameraService>("RightCamera");
+            rightCamera.ImageQueue = new ConcurrentQueue<HObject>();
+            rightCamera.ImageCallback = ImageCallbackFunc2;
+
+
+            aggregator.ResgiterMessageUI(arg =>
+            {
                 string[] strs = arg.Message.Split(';');
                 switch (strs[0])
                 {
                     case "ok":
                         {
-                            AppLoadedEventCommand.Execute();//执行
+                            //AppLoadedEventCommand.Execute();//执行
                         }
                         break;
                     case "ChangePartNum":
                         {
-                        
+
                         }
                         break;
                     default:
                         break;
                 }
             }, "load");
+
+            NlogConfig();
+            LoadGlobalParams();
         }
+        private void NlogConfig()
+        {
+            var config = new NLog.Config.LoggingConfiguration();
+
+            // Targets where to log to: File and Console
+            var logfile = new NLog.Targets.FileTarget("logfile") { FileName = "${basedir}/logs/Main/main_${shortdate}.log", Layout = "${longdate}|${level:uppercase=true}|${message}" };
+
+            //var logfile1 = new NLog.Targets.FileTarget("logfile1") { FileName = "${basedir}/logs/model1/model1_${shortdate}.log", Layout = "${longdate}|${level:uppercase=true}|${message}" };
+            //var logfile2 = new NLog.Targets.FileTarget("logfile2") { FileName = "${basedir}/logs/model2/model2_${shortdate}.log", Layout = "${longdate}|${level:uppercase=true}|${message}" };
+
+            var logmes = new NLog.Targets.FileTarget("logmes") { FileName = "${basedir}/logs/MES/mes_${shortdate}.log", Layout = "${longdate}|${level:uppercase=true}|${message}" };
+            //var logconsole = new NLog.Targets.ConsoleTarget("logconsole");
+
+            // Rules for mapping loggers to targets            
+            //config.AddRule(NLog.LogLevel.Info, NLog.LogLevel.Fatal, logconsole);
+            config.AddRule(NLog.LogLevel.Debug, NLog.LogLevel.Fatal, logfile, "logmain");
+
+            //config.AddRule(NLog.LogLevel.Debug, NLog.LogLevel.Fatal, logfile1, "logmodel1");
+            //config.AddRule(NLog.LogLevel.Debug, NLog.LogLevel.Fatal, logfile2, "logmodel2");
+
+            config.AddRule(NLog.LogLevel.Debug, NLog.LogLevel.Fatal, logmes, "logmes");
+            // Apply config           
+            NLog.LogManager.Configuration = config;
+        }
+        void ImageCallbackFunc1(IntPtr pData, ref MV_FRAME_OUT_INFO_EX pFrameInfo, IntPtr pUser)
+        {
+            if (leftCamera.m_bIsDeviceOpen)
+            {
+                if (pFrameInfo.enPixelType == MvGvspPixelType.PixelType_Gvsp_Mono8)
+                {
+                    HObject Hobj;
+                    HOperatorSet.GenImage1Extern(out Hobj, "byte", pFrameInfo.nWidth, pFrameInfo.nHeight, pData, IntPtr.Zero);
+                    leftCamera.ImageQueue.Enqueue(Hobj.Clone());
+
+                }
+            }
+        }
+        void ImageCallbackFunc2(IntPtr pData, ref MV_FRAME_OUT_INFO_EX pFrameInfo, IntPtr pUser)
+        {
+            if (rightCamera.m_bIsDeviceOpen)
+            {
+                if (pFrameInfo.enPixelType == MvGvspPixelType.PixelType_Gvsp_Mono8)
+                {
+                    HObject Hobj;
+                    HOperatorSet.GenImage1Extern(out Hobj, "byte", pFrameInfo.nWidth, pFrameInfo.nHeight, pData, IntPtr.Zero);
+                    rightCamera.ImageQueue.Enqueue(Hobj.Clone());
+                }
+            }
+        }
+        #endregion
+        #region 方法函数  
+        private void LoadGlobalParams()
+        {
+            try
+            {
+                // 1. 确保数据库存在
+                maindb.Database.EnsureCreated();//不存在数据库和表自动进行创建
+
+                // 2. 确保所有字段存在
+                EnsureRemarkColumnExists();
+                var _mParam = maindb.GlobalParams.FirstOrDefault(m => m.Name == "ServoAbsCOM");
+                if (_mParam != null)
+                {
+                    ServoAbsCOM = _mParam.Value;
+                }
+                else
+                {
+                    maindb.GlobalParams.Add(new GlobalParams
+                    {
+                        Name = "ServoAbsCOM",
+                        Value = ServoAbsCOM,
+                        Type = typeof(string).Name,
+                        Remark = "轴绝对值串口"
+                    });
+                }
+
+                _mParam = maindb.GlobalParams.FirstOrDefault(m => m.Name == "PlcIp");
+                if (_mParam != null)
+                {
+                    PlcIp = _mParam.Value;
+                }
+                else
+                {
+                    maindb.GlobalParams.Add(new GlobalParams
+                    {
+                        Name = "PlcIp",
+                        Value = PlcIp,
+                        Type = typeof(string).Name,
+                        Remark = "PLC IP地址"
+                    });
+                }
+                _mParam = maindb.GlobalParams.FirstOrDefault(m => m.Name == HandEnum.Hand1.GetEnumDescription());
+                if (_mParam != null)
+                {
+                    HandParam1 = JsonConvert.DeserializeObject<AxisParamClass>(_mParam.Value);
+                }
+                else
+                {
+                    var defaultHandParam = new AxisParamClass
+                    {
+                        Hand = HandEnum.Hand1,
+                        AbsY = 0.0,
+                        CameraIP = "192.168.100.1"
+                    };
+
+                    // 序列化为 JSON 字符串
+                    string jsonValue = JsonConvert.SerializeObject(defaultHandParam);
+
+                    // 保存到数据库
+                    maindb.GlobalParams.Add(new GlobalParams
+                    {
+                        Name = HandEnum.Hand1.GetEnumDescription(),
+                        Value = jsonValue,
+                        Type = typeof(AxisParamClass).Name,
+                        Remark = $"{HandEnum.Hand1.GetEnumDescription()}参数配置"
+                    });
+                }
+                _mParam = maindb.GlobalParams.FirstOrDefault(m => m.Name == HandEnum.Hand2.GetEnumDescription());
+                if (_mParam != null)
+                {
+                    HandParam2 = JsonConvert.DeserializeObject<AxisParamClass>(_mParam.Value);
+                }
+                else
+                {
+                    var defaultHandParam = new AxisParamClass
+                    {
+                        Hand = HandEnum.Hand2,
+                        AbsY = 0.0,
+                        CameraIP = "192.168.200.1"
+                    };
+
+                    // 序列化为 JSON 字符串
+                    string jsonValue = JsonConvert.SerializeObject(defaultHandParam);
+
+                    // 保存到数据库
+                    maindb.GlobalParams.Add(new GlobalParams
+                    {
+                        Name = HandEnum.Hand2.GetEnumDescription(),
+                        Value = jsonValue,
+                        Type = typeof(AxisParamClass).Name,
+                        Remark = $"{HandEnum.Hand2.GetEnumDescription()}参数配置"
+                    });
+                }
+                if (maindb.ChangeTracker.HasChanges())
+                {
+                    maindb.SaveChanges();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+        }
+        /// <summary>
+        /// 确保 GlobalParams 表包含所有必要的字段
+        /// </summary>
+        private void EnsureRemarkColumnExists()
+        {
+            try
+            {
+                // 直接尝试添加字段
+                //maindb.Database.ExecuteSqlRaw("ALTER TABLE \"GlobalParams\" ADD COLUMN \"Name\" TEXT NOT NULL DEFAULT ''");
+            }
+            catch (SqliteException ex) when (ex.SqliteErrorCode == 1)
+            {
+                // 错误码 1 表示 SQLite 错误
+                // 如果是 "duplicate column name" 则忽略
+                if (ex.Message.Contains("duplicate column name"))
+                {
+                    // 字段已存在，正常
+                }
+                else if (ex.Message.Contains("no such table"))
+                {
+                    // 表不存在，但 EnsureCreated 已经处理了
+                }
+                else
+                {
+                    MessageBox.Show(ex.Message);
+                    throw;
+                }
+            }
+        }
+        #endregion
     }
 }

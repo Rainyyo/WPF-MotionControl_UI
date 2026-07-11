@@ -1,8 +1,8 @@
 using System;
 using System.Windows;
 using System.Windows.Threading;
+using GeneralMotionControlProject.WPF.Extensions;
 using Prism.Events;
-using AssistService.Wpf_Service;
 
 namespace GeneralUI.Views
 {

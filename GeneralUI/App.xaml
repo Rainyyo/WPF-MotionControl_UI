@@ -2,13 +2,21 @@
     x:Class="GeneralUI.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:prism="http://prismlibrary.com/">
+    xmlns:prism="http://prismlibrary.com/"
+    xmlns:wpfconverter="clr-namespace:GeneralMotionControlProject.WPF.Converters;assembly=GeneralMotionControlProject.WPF">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
+
+                <ResourceDictionary Source="/GeneralMotionControlProject.WPF;component/Styles/Dictionary1.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/SkinDefault.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/Theme.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <wpfconverter:RGBHexToBrushConverter x:Key="RGBHexToBrushConverter" />
+            <wpfconverter:BooleanReversalConverter x:Key="BooleanReversalConverter" />
+            <wpfconverter:FloatConverter x:Key="FloatConverter" />
+            <wpfconverter:BooleanAndConverter x:Key="BooleanAndConverter" />
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
         </ResourceDictionary>
     </Application.Resources>
 </prism:PrismApplication>
