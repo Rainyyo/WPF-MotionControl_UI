@@ -5,6 +5,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:GeneralUI.Views.Page"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:prism="http://prismlibrary.com/"
     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d">
@@ -38,22 +39,20 @@
         </Style>
     </UserControl.Resources>
     <Grid Background="#F8FAFC">
-        <!--<Button
-            Grid.Column="1"
-            Margin="0,0,12,0"
-            VerticalAlignment="Center"
-            Command="{Binding ToggleSidebarCommand}"
-            Style="{StaticResource SidebarToggleStyle}"
-            ToolTip="显示/隐藏侧边栏" />-->
-
-        <Label
-            Grid.Column="1"
-            Margin="0,0,12,0"
-            HorizontalAlignment="Center"
-            VerticalAlignment="Center"
-            Content="Home Page"
-            FontSize="16"
-            FontWeight="Bold"
-            Foreground="#1E293B" />
+        <TabControl TabStripPlacement="Bottom">
+            <TabItem Width="80" Header="运行界面">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <ContentControl prism:RegionManager.RegionName="LeftHandRegion" />
+                    <ContentControl Grid.Column="1" prism:RegionManager.RegionName="RightHandRegion" />
+                </Grid>
+            </TabItem>
+            <TabItem Width="80" Header="点位路径">
+                <ContentControl prism:RegionManager.RegionName="WorkMapRegion" />
+            </TabItem>
+        </TabControl>     
     </Grid>
 </UserControl>

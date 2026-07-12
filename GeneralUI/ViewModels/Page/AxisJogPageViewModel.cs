@@ -36,7 +36,6 @@ namespace GeneralUI.ViewModels.Page
         private AxisParm axisX, axisY;
         private Timer aTimer;
         private bool isJogButtonPressing = false, isPrtMoving = false;
-        private double ZSafePos = 0, ZJogSpeed = 0, XYJogSpeed = 0;
         private CancellationTokenSource source0, source1;
         private DateTime lastJogClickDt = DateTime.Now;
         private HandEnum _previousHand; // 记录切换前的值
@@ -59,11 +58,12 @@ namespace GeneralUI.ViewModels.Page
             get { return jogDist; }
             set { SetProperty(ref jogDist, value); }
         }
-        private double jogDeg;
-        public double JogDeg
+
+        private double jogSpeed = 50;
+        public double JogSpeed
         {
-            get { return jogDeg; }
-            set { SetProperty(ref jogDeg, value); }
+            get { return jogSpeed; }
+            set { SetProperty(ref jogSpeed, value); }
         }
         private double testPoint_X;
         public double TestPoint_X
@@ -120,7 +120,7 @@ namespace GeneralUI.ViewModels.Page
                     {
                         //ultrasonicService = containerProvider.Resolve<IUltrasonicService>("leftUltrasonic");
                         axisX = axisCardService.A1;
-                        axisY = axisCardService.A2;//一代机
+                        axisY = axisCardService.A2;
                         logger = LogManager.GetLogger("logmodel1");
                     }
                     break;
@@ -128,7 +128,7 @@ namespace GeneralUI.ViewModels.Page
                     {
                         //ultrasonicService = containerProvider.Resolve<IUltrasonicService>("rightUltrasonic");
                         axisX = axisCardService.A5;
-                        axisY = axisCardService.A6;//一代机
+                        axisY = axisCardService.A6;
                         logger = LogManager.GetLogger("logmodel2");
                     }
                     break;
@@ -137,10 +137,66 @@ namespace GeneralUI.ViewModels.Page
             }
             IsBusy = false;
 
-            MessageBox.Show($"已切换为{CurHand.GetEnumDescription()}","关闭", MessageBoxButton.YesNo, MessageBoxImage.Information);
+            MessageBox.Show($"已切换为{CurHand.GetEnumDescription()}", "关闭", MessageBoxButton.OK, MessageBoxImage.Information);
 
         });
+        private DelegateCommand<object> _ServoOnCommand;
+        public DelegateCommand<object> ServoOnCommand => _ServoOnCommand ??= new DelegateCommand<object>((param) =>
+        {
+            switch (param.ToString())
+            {
+                case "0":
+                    {
+                        if (AxisStatusDisps[0].ServoOnState)
+                        {
+                            GTSCard.ServoOff(axisX);
+                        }
+                        else
+                        {
+                            GTSCard.ServoOn(axisX);
+                            GTSCard.AxisPosSet(axisX, GTSCard.GetEnc(axisX));
+                        }
+                    }
+                    break;
+                case "1":
+                    {
+                        if (AxisStatusDisps[1].ServoOnState)
+                        {
+                            GTSCard.ServoOff(axisY);
+                        }
+                        else
+                        {
+                            GTSCard.ServoOn(axisY);
+                            GTSCard.AxisPosSet(axisY, GTSCard.GetEnc(axisY));
+                        }
+                    }
+                    break;
+                default:
+                    break;
+            }
 
+        });
+        private DelegateCommand<object> _ClearAlarmCommand;
+        public DelegateCommand<object> ClearAlarmCommand => _ClearAlarmCommand ??= new DelegateCommand<object>(async (param) =>
+        {
+            IsBusy = true;
+            await Task.Run(() =>
+            {
+                switch (param.ToString())
+                {
+                    case "0":
+                        GTSCard.ClearAlm(axisX);
+                        break;
+                    case "1":
+                        GTSCard.ClearAlm(axisY);
+                        break;
+                    default:
+                        break;
+                }
+            });
+            IsBusy = false;
+
+        });
         private DelegateCommand<object> jog_MouseDownCommand;
         public DelegateCommand<object> Jog_MouseDownCommand => jog_MouseDownCommand ??= new DelegateCommand<object>((param) =>
         {
@@ -172,15 +228,15 @@ namespace GeneralUI.ViewModels.Page
                 {
                     case 0:
                         _axis = axisX;
-                        _speed = XYJogSpeed;
+                        _speed = JogSpeed;
                         break;
                     case 1:
                         _axis = axisY;
-                        _speed = XYJogSpeed;
+                        _speed = JogSpeed;
                         break;
                     default:
                         _axis = axisX;
-                        _speed = XYJogSpeed;
+                        _speed = JogSpeed;
                         break;
                 }
                 var curPos = GTSCard.GetPos(_axis);
@@ -235,7 +291,7 @@ namespace GeneralUI.ViewModels.Page
                         TestPoint_Y = Math.Round(GTSCard.GetEnc(axisY), 3);
                     }
                     break;
-                case "":
+                case "Jump":
                     if (MessageBox.Show("确认Jump运动到\"测试点\"吗？", "确认", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
                     {
                         IsBusy = true;
@@ -262,9 +318,8 @@ namespace GeneralUI.ViewModels.Page
             }
 
         });
-        #endregion
-        #region 导航
-        public override void OnNavigatedFrom(NavigationContext navigationContext)
+        private DelegateCommand _StopAllCommand;
+        public DelegateCommand StopAllCommand => _StopAllCommand ??= new DelegateCommand(() =>
         {
             aTimer.Enabled = false;
             isJogButtonPressing = false;
@@ -272,6 +327,17 @@ namespace GeneralUI.ViewModels.Page
             GTSCard.AxisStop(axisY, 0);
             source0?.Cancel();
             source1?.Cancel();
+            lastJogClickDt = DateTime.Now;            
+            axisX = axisCardService.A1;
+            axisY = axisCardService.A2;
+            logger = LogManager.GetLogger("logmodel1");
+            aTimer.Enabled = true;
+        });
+        #endregion
+        #region 导航
+        public override void OnNavigatedFrom(NavigationContext navigationContext)
+        {
+
         }
 
         public override void OnNavigatedTo(NavigationContext navigationContext)
@@ -279,9 +345,9 @@ namespace GeneralUI.ViewModels.Page
             //进入
             lastJogClickDt = DateTime.Now;
             CurHand = 0;
-            //handIndex = navigationContext.Parameters.GetValue<int>("HandIndex");
-
-            //LoadParamFromDb();
+            axisX = axisCardService.A1;
+            axisY = axisCardService.A2;
+            logger = LogManager.GetLogger("logmodel1");
             aTimer.Enabled = true;
         }
         #endregion
@@ -426,16 +492,13 @@ namespace GeneralUI.ViewModels.Page
                         case 1:
                             if (!GTSCard.GetDi(axisX.CardNo, 1) && handIndex == 0 || !GTSCard.GetDi(axisX.CardNo, 5) && handIndex == 1)
                             {
-                                //if (xCoils[0])
-                                {
-                                    stepnum = 2;
-                                }
+                                stepnum = 2;
                             }
                             break;
                         case 2:
                             {
-                                GTSCard.AxisPosMove(ref axisX, tartgetX, XYJogSpeed);
-                                GTSCard.AxisPosMove(ref axisY, tartgetY, XYJogSpeed);
+                                GTSCard.AxisPosMove(ref axisX, tartgetX, JogSpeed);
+                                GTSCard.AxisPosMove(ref axisY, tartgetY, JogSpeed);
                                 stepnum = 3;
                             }
                             break;
@@ -454,13 +517,7 @@ namespace GeneralUI.ViewModels.Page
                                 //}
                                 return;
                             }
-                            break;
-                        //case 4:
-                        //    if (!GTSCard.GetDi(axisX.CardNo, 0) && handIndex == 0 || !GTSCard.GetDi(axisX.CardNo, 4) && handIndex == 1)
-                        //    {
-                        //        return;
-                        //    }
-                        //    break;
+                            break;                        
                         default:
                             break;
                     }
@@ -469,7 +526,7 @@ namespace GeneralUI.ViewModels.Page
             }
             catch (Exception ex)
             {
-                //logger.Error(ex);
+                logger.Error(ex);
                 Debug.WriteLine(ex.Message);
             }
         }

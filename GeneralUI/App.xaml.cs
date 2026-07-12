@@ -5,9 +5,11 @@ using GeneralUI.Data.MDb;
 using GeneralUI.Service;
 using GeneralUI.ViewModels.Dialog;
 using GeneralUI.ViewModels.Page;
+using GeneralUI.ViewModels.Page.Home;
 using GeneralUI.Views;
 using GeneralUI.Views.Dialog;
 using GeneralUI.Views.Page;
+using GeneralUI.Views.Page.Home;
 using Microsoft.EntityFrameworkCore;
 using Prism.Ioc;
 using System;
@@ -58,7 +60,7 @@ namespace GeneralUI
             containerRegistry.Register<MDbContext>();
 
             containerRegistry.RegisterSingleton<IPLCService, PLCService>("PLC");
-            //containerRegistry.RegisterSingleton<IServoModbusService, ServoModbusService>("ServoModbus");
+            containerRegistry.RegisterSingleton<IServoModbusService, ServoModbusService>("ServoModbus");
             containerRegistry.RegisterSingleton<IAxisCardService, AxisCardService>("GTSCard");
             containerRegistry.RegisterSingleton<IHIKCameraService, HIKCameraService>("LeftCamera");
             containerRegistry.RegisterSingleton<IHIKCameraService, HIKCameraService>("RightCamera");
@@ -71,6 +73,9 @@ namespace GeneralUI
             containerRegistry.RegisterForNavigation<AxisJogPage, AxisJogPageViewModel>();
             containerRegistry.RegisterForNavigation<SidebarPage, SidebarPageViewModel>();
             containerRegistry.RegisterForNavigation<PartNumPage, PartNumPageViewModel>();
+
+            containerRegistry.RegisterForNavigation<HandView1, HandView1ViewModel>();
+            containerRegistry.RegisterForNavigation<HandView2, HandView2ViewModel>();
 
         }
 

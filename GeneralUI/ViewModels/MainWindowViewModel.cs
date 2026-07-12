@@ -50,7 +50,6 @@ namespace GeneralUI.ViewModels
         private MainDbContext maindb;
         private string ServoAbsCOM = "COM7", PlcIp = "127.0.0.1";
         #endregion
-
         #region 属性
 
         public AxisParamClass HandParam1 { get; set; }
@@ -241,7 +240,7 @@ namespace GeneralUI.ViewModels
 
             axisCardService = containerProvider.Resolve<IAxisCardService>("GTSCard");
             pLC = containerProvider.Resolve<IPLCService>("PLC");
-            //servoModbus = containerProvider.Resolve<IServoModbusService>("ServoModbus");
+            servoModbus = containerProvider.Resolve<IServoModbusService>("ServoModbus");
 
             leftCamera = containerProvider.Resolve<IHIKCameraService>("LeftCamera");
             leftCamera.ImageQueue = new ConcurrentQueue<HObject>();
@@ -259,7 +258,7 @@ namespace GeneralUI.ViewModels
                 {
                     case "ok":
                         {
-                            //AppLoadedEventCommand.Execute();//执行
+                            AppLoadedEventCommand.Execute();//执行
                         }
                         break;
                     case "ChangePartNum":

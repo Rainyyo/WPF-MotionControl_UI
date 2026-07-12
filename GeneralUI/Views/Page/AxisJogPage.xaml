@@ -178,11 +178,17 @@
                     </StackPanel>
                     <StackPanel Orientation="Horizontal">
                         <StackPanel>
-                            <GroupBox Header="点动距离">
+                            <GroupBox Width="150" Header="点动配置">
                                 <StackPanel>
                                     <StackPanel Margin="1" Orientation="Horizontal">
+                                        <TextBlock VerticalAlignment="Center" Text="距离:" />
                                         <TextBox Width="60" Text="{Binding JogDist}" />
                                         <TextBlock Style="{StaticResource _unit}" Text="mm" />
+                                    </StackPanel>
+                                    <StackPanel Margin="1" Orientation="Horizontal">
+                                        <TextBlock VerticalAlignment="Center" Text="速度:" />
+                                        <TextBox Width="60" Text="{Binding JogSpeed}" />
+                                        <TextBlock VerticalAlignment="Center" Text="mm/s" />
                                     </StackPanel>
                                 </StackPanel>
                             </GroupBox>
@@ -215,6 +221,15 @@
                     </StackPanel>
                 </StackPanel>
             </GroupBox>
+            <Button
+                Margin="10"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Background="Red"
+                Command="{Binding StopAllCommand}"
+                Content="停"
+                Foreground="White"
+                Style="{StaticResource HomeOperateButton}" />
         </StackPanel>
         <StackPanel Grid.Row="3" Orientation="Vertical">
             <WrapPanel HorizontalAlignment="Center">

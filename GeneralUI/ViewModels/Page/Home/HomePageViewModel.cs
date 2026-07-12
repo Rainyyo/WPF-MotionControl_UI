@@ -10,28 +10,24 @@ using Prism.Commands;
 using Prism.Ioc;
 using Prism.Regions;
 
-namespace GeneralUI.ViewModels.Page
+namespace GeneralUI.ViewModels.Page.Home
 {
     public class HomePageViewModel : NavigationViewModel
     {
-        private DelegateCommand _clickCMD;
-        public DelegateCommand ClickCMD => _clickCMD ??= new DelegateCommand(() =>
-        {
-            // TODO: 实现命令逻辑
-
-        });
+        private readonly IRegionManager regionManager;
         public override void OnNavigatedFrom(NavigationContext navigationContext)
         {
             
         }
 
-        /// <summary>进入页面时加载料盘位置数据</summary>
         public override void OnNavigatedTo(NavigationContext navigationContext)
         {
-          
+            regionManager.RequestNavigate("LeftHandRegion", "HandView1");
+            regionManager.RequestNavigate("RightHandRegion", "HandView2");
         }
-        public HomePageViewModel(IContainerProvider _containerProvider) : base(_containerProvider)
+        public HomePageViewModel(IContainerProvider _containerProvider, IRegionManager _regionManager) : base(_containerProvider)
         {
+            regionManager = _regionManager;
             aggregator.ResgiterMessage((arg) => 
             {
                 string[] strs = arg.Message.Split(":");
