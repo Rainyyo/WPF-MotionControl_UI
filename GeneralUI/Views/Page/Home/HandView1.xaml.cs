@@ -28,5 +28,13 @@ namespace GeneralUI.Views.Page.Home
         {
             MsgTextBox.ScrollToEnd();
         }
+        private void ClearMenuItem_Click(object sender, RoutedEventArgs e)
+        {
+            // 清空文本框内容
+            MsgTextBox.Text = string.Empty;
+
+            // 如果您使用了数据绑定，建议同时清空绑定的属性
+            //MessageStr = string.Empty;
+        }
     }
 }

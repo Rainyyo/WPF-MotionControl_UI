@@ -1,6 +1,7 @@
 using GeneralMotionControlProject.Axis;
 using GeneralMotionControlProject.Axis.googoltech.GTS;
 using GeneralMotionControlProject.Common.Services;
+using GeneralMotionControlProject.WPF;
 using GeneralMotionControlProject.WPF.Extensions;
 using GeneralUI.Data.MainDb;
 using GeneralUI.Data.MDb;
@@ -25,6 +26,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -70,7 +72,24 @@ namespace GeneralUI.ViewModels
             get { return _curPartNum; }
             set { SetProperty(ref _curPartNum, value); }
         }
-
+        private bool axisState;
+        public bool AxisState
+        {
+            get { return axisState; }
+            set { SetProperty(ref axisState, value); }
+        }
+        private bool leftCameraState;
+        public bool LeftCameraState
+        {
+            get { return leftCameraState; }
+            set { SetProperty(ref leftCameraState, value); }
+        }
+        private bool rightCameraState;
+        public bool RightCameraState
+        {
+            get { return rightCameraState; }
+            set { SetProperty(ref rightCameraState, value); }
+        }
         #endregion
         #region 方法绑定
         private DelegateCommand _AppLoadedEventCommand;
@@ -162,14 +181,14 @@ namespace GeneralUI.ViewModels
             Task.Run(() =>
             {
                 var r = leftCamera.OpenCamera(HandParam1.CameraIP);
-                //LeftCameraState = r;
+                LeftCameraState = r;
                 if (!r)
                 {
                     logger.Error("左相机连接失败");
                 }
                 aggregator.SendMessage($"左相机连接:{(r ? "成功" : "失败")}", "Print");
                 r = rightCamera.OpenCamera(HandParam2.CameraIP);
-                //RightCameraState = r;
+                RightCameraState = r;
                 if (!r)
                 {
                     logger.Error("右相机连接失败");
@@ -228,7 +247,7 @@ namespace GeneralUI.ViewModels
         {
             // TODO: 切换到料号Region            
             regionManager.RequestNavigate("ContentRegion", "PartNumPage");
-            SidebarVisible=false;
+            SidebarVisible = false;
         });
         #endregion
         #region 构造函数
@@ -263,14 +282,14 @@ namespace GeneralUI.ViewModels
                         break;
                     case "ChangePartNum":
                         {
-
+                            CurPartNum = strs[1];
+                            logger.Info($"切换到料号{CurPartNum}");
                         }
                         break;
                     default:
                         break;
                 }
             }, "load");
-
             NlogConfig();
             LoadGlobalParams();
         }
@@ -417,6 +436,35 @@ namespace GeneralUI.ViewModels
                         Remark = $"{HandEnum.Hand2.GetEnumDescription()}参数配置"
                     });
                 }
+                _mParam = maindb.GlobalParams.FirstOrDefault(m => m.Name == "CurPartNum");
+                if (_mParam != null)
+                {
+                    CurPartNum = _mParam.Value;
+                }
+                else
+                {
+                    maindb.GlobalParams.Add(new GlobalParams
+                    {
+                        Name = "CurPartNum",
+                        Value = "Test",
+                        Type = "",
+                        Remark = "当前料号"
+                    });
+                }
+                _mParam = maindb.GlobalParams.FirstOrDefault(m => m.Name == "PartList");
+                if (_mParam == null)
+                {
+                    var myList = new List<string> { "Test" };
+                    string jsonValue = JsonConvert.SerializeObject(myList);
+                    maindb.GlobalParams.Add(new GlobalParams
+                    {
+                        Name = "PartList",
+                        Value = jsonValue,
+                        Type = "",
+                        Remark = $"料号列表"
+                    });
+                }
+               
                 if (maindb.ChangeTracker.HasChanges())
                 {
                     maindb.SaveChanges();

@@ -48,7 +48,16 @@
                     Text="{Binding MessageStr}"
                     TextChanged="MsgTextBox_TextChanged"
                     TextWrapping="Wrap"
-                    VerticalScrollBarVisibility="Auto" />
+                    VerticalScrollBarVisibility="Auto">
+                    <TextBox.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem
+                                Width="auto"
+                                Click="ClearMenuItem_Click"
+                                Header="清除" />
+                        </ContextMenu>
+                    </TextBox.ContextMenu>
+                </TextBox>
             </GroupBox>
             <GroupBox Grid.Column="1" Header="操作" />
         </Grid>

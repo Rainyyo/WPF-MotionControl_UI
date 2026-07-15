@@ -7,6 +7,11 @@ using System.Threading.Tasks;
 
 namespace GeneralUI.Model.Display
 {
+    public class PartnumDisp
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+    }
     public class AxisStatusDisp : DispBase
     {
         private bool almState;

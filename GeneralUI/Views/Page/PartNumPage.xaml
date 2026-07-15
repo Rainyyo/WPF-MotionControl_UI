@@ -118,17 +118,17 @@
                             Style="{StaticResource SideButtonStyle}" />
                         <Separator Margin="0,8" />
                         <Button
-                            Background="#64748B"
+                            Background="#64848C"
                             Command="{Binding BackupCommand}"
                             CommandParameter="{Binding ElementName=listView, Path=SelectedItem}"
                             Content="备份"
                             Style="{StaticResource SideButtonStyle}" />
                         <Button
-     Background="#64748B"
-     Command="{Binding BackupCommand}"
-     CommandParameter="{Binding ElementName=listView, Path=SelectedItem}"
-     Content=""
-     Style="{StaticResource SideButtonStyle}" />
+                            Background="#24749F"
+                            Command="{Binding RestoreCommand}"
+                            CommandParameter="{Binding ElementName=listView, Path=SelectedItem}"
+                            Content="恢复"
+                            Style="{StaticResource SideButtonStyle}" />
                     </StackPanel>
                 </Border>
 

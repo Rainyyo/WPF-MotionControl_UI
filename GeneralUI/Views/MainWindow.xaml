@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+    xmlns:local="clr-namespace:GeneralMotionControlProject.WPF.Views;assembly=GeneralMotionControlProject.WPF"
     xmlns:prism="http://prismlibrary.com/"
     Title="GeneralUI"
     Width="800"
@@ -322,13 +323,36 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                    <local:AxisStatusCell
+                        Margin="12,0,0,0"
+                        Foreground="#94A3B8"
+                        State="{Binding AxisState}"
+                        StateName="轴" />
+                    <local:AxisStatusCell
+                        Margin="10,0,0,0"
+                        Foreground="#94A3B8"
+                        State="{Binding PLCState}"
+                        StateName="PLC" />
+                    <local:AxisStatusCell
+                        Margin="10,0,0,0"
+                        Foreground="#94A3B8"
+                        State="{Binding LeftCameraState}"
+                        StateName="左相机" />
+                    <local:AxisStatusCell
+                        Margin="10,0,0,0"
+                        Foreground="#94A3B8"
+                        State="{Binding RightCameraState}"
+                        StateName="右相机" />
+                </StackPanel>
+
+                <!--<TextBlock
                     Grid.Column="0"
-                    Margin="12,0,0,0"
+
                     VerticalAlignment="Center"
                     FontSize="11"
                     Foreground="#94A3B8"
-                    Text="状态栏预留区域" />
+                    Text="状态栏预留区域" />-->
             </Grid>
         </Border>
     </Grid>

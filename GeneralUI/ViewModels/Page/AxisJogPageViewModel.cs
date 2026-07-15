@@ -531,6 +531,5 @@ namespace GeneralUI.ViewModels.Page
             }
         }
         #endregion
-
     }
 }
