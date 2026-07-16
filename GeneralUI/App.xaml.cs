@@ -4,10 +4,12 @@ using GeneralUI.Data.MainDb;
 using GeneralUI.Data.MDb;
 using GeneralUI.Service;
 using GeneralUI.ViewModels.Dialog;
+using GeneralUI.ViewModels.Dialog.Login;
 using GeneralUI.ViewModels.Page;
 using GeneralUI.ViewModels.Page.Home;
 using GeneralUI.Views;
 using GeneralUI.Views.Dialog;
+using GeneralUI.Views.Dialog.Login;
 using GeneralUI.Views.Page;
 using GeneralUI.Views.Page.Home;
 using Microsoft.EntityFrameworkCore;
@@ -66,8 +68,10 @@ namespace GeneralUI
             containerRegistry.RegisterSingleton<IHIKCameraService, HIKCameraService>("RightCamera");
 
             containerRegistry.Register<IDialogHostService, DialogHostService>();
+            containerRegistry.Register<IAuthnAndAuthzService, AuthnAndAuthzService>();
             containerRegistry.RegisterDialog<AddNewPartNumView, AddNewPartNumViewModel>();
-
+            containerRegistry.RegisterDialog<LoginDialog, LoginDialogViewModel>();
+            containerRegistry.RegisterDialog<SignUpDialog, SignUpDialogViewModel>();
 
             containerRegistry.RegisterForNavigation<HomePage, HomePageViewModel>();
             containerRegistry.RegisterForNavigation<AxisJogPage, AxisJogPageViewModel>();
@@ -76,6 +80,9 @@ namespace GeneralUI
 
             containerRegistry.RegisterForNavigation<HandView1, HandView1ViewModel>();
             containerRegistry.RegisterForNavigation<HandView2, HandView2ViewModel>();
+
+
+            
 
         }
 

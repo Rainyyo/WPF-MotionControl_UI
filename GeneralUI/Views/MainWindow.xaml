@@ -5,6 +5,8 @@
     xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
     xmlns:local="clr-namespace:GeneralMotionControlProject.WPF.Views;assembly=GeneralMotionControlProject.WPF"
     xmlns:prism="http://prismlibrary.com/"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+    xmlns:sysclass="clr-namespace:GeneralMotionControlProject.WPF;assembly=GeneralMotionControlProject.WPF"
     Title="GeneralUI"
     Width="800"
     Height="450"
@@ -14,6 +16,14 @@
     WindowStyle="None">
 
     <Window.Resources>
+        <ObjectDataProvider
+            x:Key="roleEnumValues"
+            MethodName="GetValues"
+            ObjectType="{x:Type sys:Enum}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="sysclass:Role" />
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
 
         <!--  统一的窗口控制按钮样式  -->
@@ -238,13 +248,40 @@
             BorderThickness="0,0,0,1">
             <Grid>
                 <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
+                <!--  登录  -->
+                <StackPanel
+                    Grid.Column="0"
+                    Margin="12,0,12,0"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal">
+                    <Button
+                        Command="{Binding LoginCommand}"
+                        CommandParameter="登录"
+                        ToolTip="登录">
+                        <Image Source="/Image/user.png" />
+                    </Button>
+                    <TextBlock VerticalAlignment="Center" FontWeight="Bold">
+                        <TextBlock.Text>
+                            <MultiBinding StringFormat="{}{0}">
+                                <Binding Path="LoginStateStr" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                    <Button
+                        Command="{Binding LoginCommand}"
+                        CommandParameter="登出"
+                        Content="登出"
+                        ToolTip="登出"
+                        Visibility="{Binding IsActive, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                </StackPanel>
 
                 <!--  导航按钮（左侧）  -->
                 <StackPanel
-                    Grid.Column="0"
+                    Grid.Column="1"
                     Margin="0,8"
                     HorizontalAlignment="Center"
                     Orientation="Horizontal">
@@ -254,11 +291,15 @@
                             <TextBlock Text="主页" />
                         </StackPanel>
                     </Button>
-                    <Button Command="{Binding ParamsConfigCommand}" Style="{StaticResource NavButton}">
+                    <Button
+                        Command="{Binding ParamsConfigCommand}"
+                        IsEnabled="{Binding CurRole, Converter={StaticResource Role2IsBooleanConverter}, ConverterParameter={x:Static sysclass:Role.Engineer}}"
+                        Style="{StaticResource NavButton}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Margin="0,0,4,0" Text="⚙" />
                             <TextBlock Text="参数配置" />
                         </StackPanel>
+
                     </Button>
                     <Button Command="{Binding MaterialCommand}" Style="{StaticResource NavButton}">
                         <StackPanel Orientation="Horizontal">
@@ -270,10 +311,11 @@
 
                 <!--  侧边栏切换按钮（右侧）  -->
                 <Button
-                    Grid.Column="1"
+                    Grid.Column="2"
                     Margin="0,0,12,0"
                     VerticalAlignment="Center"
                     Command="{Binding ToggleSidebarCommand}"
+                    IsEnabled="{Binding CurRole, Converter={StaticResource Role2IsBooleanConverter}, ConverterParameter={x:Static sysclass:Role.Engineer}}"
                     Style="{StaticResource SidebarToggleStyle}"
                     ToolTip="显示/隐藏侧边栏" />
             </Grid>
@@ -282,19 +324,20 @@
         <!--  中间主内容区  -->
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition />
+                <ColumnDefinition Width="451*" />
+                <ColumnDefinition Width="348*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <!--  主内容区  -->
             <ContentControl
                 Grid.Column="0"
-                Margin="0"
+                Grid.ColumnSpan="2"
                 prism:RegionManager.RegionName="ContentRegion" />
 
             <!--  右侧边栏面板  -->
             <Border
-                Grid.Column="1"
+                Grid.Column="2"
                 Background="#F9FAFB"
                 BorderBrush="#E5E7EB"
                 BorderThickness="1,0,0,0">

@@ -3,14 +3,17 @@ using GeneralMotionControlProject.Axis.googoltech.GTS;
 using GeneralMotionControlProject.Common.Services;
 using GeneralMotionControlProject.WPF;
 using GeneralMotionControlProject.WPF.Extensions;
+using GeneralMotionControlProject.WPF.Services;
 using GeneralUI.Data.MainDb;
 using GeneralUI.Data.MDb;
 using GeneralUI.Model;
 using GeneralUI.Service;
+using GeneralUI.Views.Dialog.Login;
 using GeneralUI.Views.Page;
 using HalconDotNet;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.VisualBasic.ApplicationServices;
 using MvCamCtrl.NET;
 using MvCamCtrl.NET.CameraParams;
 using Newtonsoft.Json;
@@ -20,6 +23,7 @@ using Prism.Events;
 using Prism.Ioc;
 using Prism.Mvvm;
 using Prism.Regions;
+using Prism.Services.Dialogs;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -51,9 +55,11 @@ namespace GeneralUI.ViewModels
         private bool isFiest = true;
         private MainDbContext maindb;
         private string ServoAbsCOM = "COM7", PlcIp = "127.0.0.1";
+        private bool isSignInDialogShow = false;
+        private readonly IDialogService _dialogService;
+        private readonly IAuthnAndAuthzService _authnAndAuthzService;
         #endregion
         #region 属性
-
         public AxisParamClass HandParam1 { get; set; }
         public AxisParamClass HandParam2 { get; set; }
         public MPoint RightDelta { get; set; }
@@ -90,11 +96,30 @@ namespace GeneralUI.ViewModels
             get { return rightCameraState; }
             set { SetProperty(ref rightCameraState, value); }
         }
+        private string loginStateStr;
+        public string LoginStateStr
+        {
+            get { return loginStateStr; }
+            set { SetProperty(ref loginStateStr, value); }
+        }
+        private Role curRole;
+        public Role CurRole
+        {
+            get { return curRole; }
+            set { SetProperty(ref curRole, value); }
+        }
+        private bool isActive;
+        public bool IsActive
+        {
+            get { return isActive; }
+            set { SetProperty(ref isActive, value); }
+        }
         #endregion
         #region 方法绑定
         private DelegateCommand _AppLoadedEventCommand;
         public DelegateCommand AppLoadedEventCommand => _AppLoadedEventCommand ??= new DelegateCommand(() =>
         {
+            LoginStateStr = "未登录";
             logger.Info("软件打开");
             try
             {
@@ -249,10 +274,61 @@ namespace GeneralUI.ViewModels
             regionManager.RequestNavigate("ContentRegion", "PartNumPage");
             SidebarVisible = false;
         });
+        private DelegateCommand<object> _loginCommand;
+        public DelegateCommand<object> LoginCommand => _loginCommand ??= new DelegateCommand<object>((param) =>
+        {
+            switch (param.ToString())
+            {
+                case "登录":
+                    // TODO: 处理选项1
+                    {
+                        if (!isSignInDialogShow)
+                        {
+                            isSignInDialogShow = true;
+                            DialogParameters _param = new DialogParameters();
+                            //param.Add("PartNum", paramService.GetPart());
+                            _dialogService.Show("LoginDialog", _param, arg =>
+                            {
+                                isSignInDialogShow = false;
+                            });
+                        }
+                    }
+                    break;
+                case "登出":
+                    // TODO: 处理选项2
+                    {
+                        if (MessageBox.Show("确认登出吗?", "提示", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+                        {
+                            LoginState loginState = new LoginState()
+                            {
+                                LoginMoment = DateTime.Now,
+                                IsAcitve = false,
+                            };
+                            _authnAndAuthzService.SetLoginState(loginState);
+                            //登出TODO: 登出逻辑
+                            {
+                                logger.Info("用户登出");
+                                LoginStateStr = "未登录";
+                                CurRole = loginState.Role;
+                                SidebarVisible = false;
+                                IsActive = loginState.IsAcitve;
+                                regionManager.RequestNavigate("ContentRegion", "HomePage");
+                            }                           
+                        }
+                    }
+                    break;
+                default:
+                    // TODO: 默认处理
+                    break;
+            }
+
+        });
+
         #endregion
         #region 构造函数
         public MainWindowViewModel(IRegionManager _regionManager, IContainerProvider containerProvider)
         {
+
             regionManager = _regionManager;
             aggregator = containerProvider.Resolve<IEventAggregator>();
             maindb = containerProvider.Resolve<MainDbContext>();
@@ -269,6 +345,8 @@ namespace GeneralUI.ViewModels
             rightCamera.ImageQueue = new ConcurrentQueue<HObject>();
             rightCamera.ImageCallback = ImageCallbackFunc2;
 
+            _dialogService = containerProvider.Resolve<IDialogService>();
+            _authnAndAuthzService = containerProvider.Resolve<IAuthnAndAuthzService>();
 
             aggregator.ResgiterMessageUI(arg =>
             {
@@ -290,6 +368,25 @@ namespace GeneralUI.ViewModels
                         break;
                 }
             }, "load");
+            aggregator.ResgiterMessageUI(arg =>
+            {
+                try
+                {
+                    string[] strs = arg.Message.Split(";");
+                    switch (strs[0])
+                    {
+                        case "UpdateState":
+                            UpdateAuthState();
+                            break;
+                        default:
+                            break;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    logger.Error(ex);
+                }
+            }, "Auth");
             NlogConfig();
             LoadGlobalParams();
         }
@@ -464,7 +561,7 @@ namespace GeneralUI.ViewModels
                         Remark = $"料号列表"
                     });
                 }
-               
+
                 if (maindb.ChangeTracker.HasChanges())
                 {
                     maindb.SaveChanges();
@@ -503,6 +600,14 @@ namespace GeneralUI.ViewModels
                     throw;
                 }
             }
+        }
+
+        private void UpdateAuthState()
+        {
+            var loginstate = _authnAndAuthzService.GetLoginState();
+            CurRole = loginstate.Role;
+            LoginStateStr = $"{loginstate.UserName}";
+            IsActive= loginstate.IsAcitve;
         }
         #endregion
     }

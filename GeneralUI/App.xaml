@@ -12,6 +12,7 @@
                 <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/SkinDefault.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/Theme.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <wpfconverter:Role2IsBooleanConverter x:Key="Role2IsBooleanConverter" />
             <wpfconverter:RGBHexToBrushConverter x:Key="RGBHexToBrushConverter" />
             <wpfconverter:BooleanReversalConverter x:Key="BooleanReversalConverter" />
             <wpfconverter:FloatConverter x:Key="FloatConverter" />

@@ -4,10 +4,20 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+    xmlns:sysclass="clr-namespace:GeneralMotionControlProject.WPF;assembly=GeneralMotionControlProject.WPF"
     d:DesignHeight="600"
     d:DesignWidth="800"
     mc:Ignorable="d">
     <UserControl.Resources>
+        <ObjectDataProvider
+            x:Key="roleEnumValues"
+            MethodName="GetValues"
+            ObjectType="{x:Type sys:Enum}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="sysclass:Role" />
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
         <!--  料号列表页的按钮样式  -->
         <Style x:Key="SideButtonStyle" TargetType="Button">
             <Setter Property="Width" Value="90" />
@@ -103,6 +113,7 @@
                         <Button
                             Command="{Binding AddCommand}"
                             Content="新建"
+                            IsEnabled="{Binding CurRole, Converter={StaticResource Role2IsBooleanConverter}, ConverterParameter={x:Static sysclass:Role.Engineer}}"
                             Style="{StaticResource SideButtonStyle}" />
                         <Button
                             Background="#10B981"
@@ -115,6 +126,7 @@
                             Command="{Binding DeleteCommand}"
                             CommandParameter="{Binding ElementName=listView, Path=SelectedItem}"
                             Content="删除"
+                            IsEnabled="{Binding CurRole, Converter={StaticResource Role2IsBooleanConverter}, ConverterParameter={x:Static sysclass:Role.Admin}}"
                             Style="{StaticResource SideButtonStyle}" />
                         <Separator Margin="0,8" />
                         <Button
@@ -122,12 +134,14 @@
                             Command="{Binding BackupCommand}"
                             CommandParameter="{Binding ElementName=listView, Path=SelectedItem}"
                             Content="备份"
+                            IsEnabled="{Binding CurRole, Converter={StaticResource Role2IsBooleanConverter}, ConverterParameter={x:Static sysclass:Role.Engineer}}"
                             Style="{StaticResource SideButtonStyle}" />
                         <Button
                             Background="#24749F"
                             Command="{Binding RestoreCommand}"
                             CommandParameter="{Binding ElementName=listView, Path=SelectedItem}"
                             Content="恢复"
+                            IsEnabled="{Binding CurRole, Converter={StaticResource Role2IsBooleanConverter}, ConverterParameter={x:Static sysclass:Role.Engineer}}"
                             Style="{StaticResource SideButtonStyle}" />
                     </StackPanel>
                 </Border>

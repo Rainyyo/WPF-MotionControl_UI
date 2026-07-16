@@ -6,6 +6,8 @@
     <ApplicationIcon>游戏机_256x256.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <None Remove="Image\Login.png" />
+    <None Remove="Image\user.png" />
     <None Remove="Image\箭头上.png" />
     <None Remove="Image\箭头下.png" />
     <None Remove="Image\箭头右.png" />
@@ -56,9 +58,24 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Resource Include="Image\Login.png" />
+    <Resource Include="Image\user.png" />
     <Resource Include="Image\箭头上.png" />
     <Resource Include="Image\箭头下.png" />
     <Resource Include="Image\箭头右.png" />
     <Resource Include="Image\箭头左.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="Settings.Designer.cs">
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
   </ItemGroup>
 </Project>

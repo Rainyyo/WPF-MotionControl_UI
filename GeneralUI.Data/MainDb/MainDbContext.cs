@@ -17,6 +17,7 @@ namespace GeneralUI.Data.MainDb
         public DbSet<MaintainanceManage> MaintainanceManages { get; set; }
         public DbSet<MaintainanceRecord> MaintainanceRecords { get; set; }
         public DbSet<GlobalParams> GlobalParams { get; set; }
+        public DbSet<UserInfo> UserInfo { get; set; }
         
     }
 }

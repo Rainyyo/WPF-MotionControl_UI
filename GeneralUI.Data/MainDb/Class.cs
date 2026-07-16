@@ -41,4 +41,16 @@ namespace GeneralUI.Data.MainDb
 
         public string Remark { get; set; }
     }
+
+    public class UserInfo
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public string UserID { get; set; }
+
+        public string Role { get; set; }
+
+        public string Pwd { get; set; }
+    }
 }

@@ -1,6 +1,7 @@
 ﻿using GeneralMotionControlProject.WPF;
 using GeneralMotionControlProject.WPF.Extensions;
 using GeneralMotionControlProject.WPF.Helpers;
+using GeneralMotionControlProject.WPF.Services;
 using GeneralUI.Data.MainDb;
 using GeneralUI.Data.MDb;
 using GeneralUI.Model.Display;
@@ -29,6 +30,7 @@ namespace GeneralUI.ViewModels.Page
     public class PartNumPageViewModel : NavigationViewModel
     {
         private static readonly Logger logger = LogManager.GetLogger("logmain");
+        private readonly IAuthnAndAuthzService _authnAndAuthzService;
         #region 属性
         private string currentPartNum;
         public string CurrentPartNum
@@ -41,6 +43,12 @@ namespace GeneralUI.ViewModels.Page
         {
             get { return partNumbList; }
             set { SetProperty(ref partNumbList, value); }
+        }
+        private Role curRole;
+        public Role CurRole
+        {
+            get { return curRole; }
+            set { SetProperty(ref curRole, value); }
         }
         #endregion
 
@@ -252,8 +260,28 @@ namespace GeneralUI.ViewModels.Page
         #endregion
         public PartNumPageViewModel(IContainerProvider containerProvider) : base(containerProvider)
         {
-            //maindb = containerProvider.Resolve<MainDbContext>();
+           
             PartNumbList = new ObservableCollection<PartnumDisp>();
+            _authnAndAuthzService= containerProvider.Resolve<IAuthnAndAuthzService>();
+            aggregator.ResgiterMessageUI(arg =>
+            {
+                try
+                {
+                    string[] strs = arg.Message.Split(";");
+                    switch (strs[0])
+                    {
+                        case "UpdateState":
+                            UpdateAuthState();
+                            break;
+                        default:
+                            break;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    logger.Error(ex);
+                }
+            }, "Auth");
         }
         #region 方法
         void LoadPartNumb()
@@ -360,6 +388,12 @@ namespace GeneralUI.ViewModels.Page
                 string destSubDirPath = Path.Combine(destDir, subDirName);
                 CopyDirectory(subDirPath, destSubDirPath, overwrite);
             }
+        }
+
+        private void UpdateAuthState()
+        {
+            var loginstate = _authnAndAuthzService.GetLoginState();
+            CurRole = loginstate.Role;
         }
         #endregion
     }
