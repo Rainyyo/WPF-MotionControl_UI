@@ -8,11 +8,10 @@
     xmlns:sys="clr-namespace:System;assembly=mscorlib"
     xmlns:sysclass="clr-namespace:GeneralMotionControlProject.WPF;assembly=GeneralMotionControlProject.WPF"
     Title="GeneralUI"
-    Width="800"
-    Height="450"
+    Width="1080"
+    Height="730"
     prism:ViewModelLocator.AutoWireViewModel="True"
     AllowsTransparency="True"
-    WindowState="Maximized"
     WindowStyle="None">
 
     <Window.Resources>

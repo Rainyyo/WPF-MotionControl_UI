@@ -24,10 +24,16 @@ namespace GeneralUI.ViewModels.Page.ParamPage
                     regionManager.RequestNavigate("SubContentRegion", "IOPage");
                     break;
                 case "点位":
+                    regionManager.RequestNavigate("SubContentRegion", "PointsPage");
                     break;
                 case "相机":
+                    regionManager.RequestNavigate("SubContentRegion", "CammeraPage");
                     break;
                 case "配置":
+                    regionManager.RequestNavigate("SubContentRegion", "SettingPage");
+                    break;
+                case "权限":
+                    regionManager.RequestNavigate("SubContentRegion", "AuthPage");
                     break;
                 default:
                     break;

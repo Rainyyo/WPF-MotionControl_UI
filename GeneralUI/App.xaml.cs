@@ -72,6 +72,7 @@ namespace GeneralUI
 
             containerRegistry.Register<IDialogHostService, DialogHostService>();
             containerRegistry.Register<IAuthnAndAuthzService, AuthnAndAuthzService>();
+            containerRegistry.Register<IPropertisSettingsProvider, PropertisSettingsProvider>();
             containerRegistry.RegisterDialog<AddNewPartNumView, AddNewPartNumViewModel>();
             containerRegistry.RegisterDialog<LoginDialog, LoginDialogViewModel>();
             containerRegistry.RegisterDialog<SignUpDialog, SignUpDialogViewModel>();
@@ -83,9 +84,11 @@ namespace GeneralUI
             containerRegistry.RegisterForNavigation<ParamPage, ParamPageViewModel>();
 
             containerRegistry.RegisterForNavigation<IOPage, IOPageViewModel>();
+            containerRegistry.RegisterForNavigation<PointsPage, PointsPageViewModel>();
 
             containerRegistry.RegisterForNavigation<HandView1, HandView1ViewModel>();
             containerRegistry.RegisterForNavigation<HandView2, HandView2ViewModel>();
+            containerRegistry.RegisterForNavigation<WorkMapPage, WorkMapPageViewModel>();
 
             
 

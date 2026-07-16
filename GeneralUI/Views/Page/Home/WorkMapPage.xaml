@@ -1,0 +1,166 @@
+﻿<UserControl
+    x:Class="GeneralUI.Views.Page.Home.WorkMapPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:class="clr-namespace:GeneralUI.Model.Display"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+    xmlns:local="clr-namespace:GeneralUI.Views.Page.Home"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+    xmlns:sysclass="clr-namespace:GeneralMotionControlProject.WPF;assembly=GeneralMotionControlProject.WPF"
+    d:DesignHeight="450"
+    d:DesignWidth="800"
+    mc:Ignorable="d">
+    <UserControl.Resources>
+        <ObjectDataProvider
+            x:Key="roleEnumValues"
+            MethodName="GetValues"
+            ObjectType="{x:Type sys:Enum}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="sysclass:Role" />
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+    </UserControl.Resources>
+    <Grid>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition Height="auto" />
+            </Grid.RowDefinitions>
+            <Grid Background="#F5F5F5" IsEnabled="{Binding PermissionEditParameter}">
+                <ScrollViewer
+                    HorizontalScrollBarVisibility="Visible"
+                    PreviewMouseDown="ScrollViewer_PreviewMouseDown"
+                    PreviewMouseMove="ScrollViewer_PreviewMouseMove"
+                    PreviewMouseUp="ScrollViewer_PreviewMouseUp">
+                    <ItemsControl
+                        Name="MyItemsControl"
+                        Width="{Binding DrawWidth}"
+                        Height="{Binding DrawHeight}"
+                        ItemsSource="{Binding CompositeData}"
+                        MouseWheel="MyItemsControl_MouseWheel">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas>
+                                    <Canvas.Background>
+                                        <VisualBrush
+                                            Stretch="Fill"
+                                            TileMode="Tile"
+                                            ViewboxUnits="Absolute"
+                                            Viewport="0 0 10 10"
+                                            ViewportUnits="Absolute">
+                                            <VisualBrush.Visual>
+                                                <Grid>
+                                                    <Rectangle
+                                                        Width="1"
+                                                        Height="0.03"
+                                                        HorizontalAlignment="Left"
+                                                        VerticalAlignment="Top"
+                                                        Fill="LightGray" />
+                                                    <Rectangle
+                                                        Width="0.03"
+                                                        Height="1"
+                                                        HorizontalAlignment="Left"
+                                                        VerticalAlignment="Top"
+                                                        Fill="LightGray" />
+                                                </Grid>
+                                            </VisualBrush.Visual>
+                                        </VisualBrush>
+                                    </Canvas.Background>
+                                </Canvas>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemContainerStyle>
+                            <Style TargetType="ContentPresenter">
+                                <Setter Property="Canvas.Left" Value="{Binding Left}" />
+                                <Setter Property="Canvas.Top" Value="{Binding Bottom}" />
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                        <ItemsControl.Resources>
+                            <DataTemplate DataType="{x:Type class:WeldPathDisp}">
+                                <Line
+                                    Stroke="{Binding Stroke, Converter={StaticResource RGBHexToBrushConverter}}"
+                                    StrokeThickness="1"
+                                    X1="{Binding X1}"
+                                    X2="{Binding X2}"
+                                    Y1="{Binding Y1}"
+                                    Y2="{Binding Y2}" />
+                            </DataTemplate>
+                            <DataTemplate DataType="{x:Type class:WeldPointDisp}">
+                                <Button Width="{Binding Width}" Height="{Binding Height}">
+                                    <i:Interaction.Triggers>
+                                        <i:EventTrigger EventName="PreviewMouseDoubleClick">
+                                            <i:InvokeCommandAction Command="{Binding DataContext.PcsButtonCommand, RelativeSource={RelativeSource FindAncestor, AncestorType=ItemsControl}}" CommandParameter="{Binding Id}" />
+                                        </i:EventTrigger>
+                                    </i:Interaction.Triggers>
+                                    <Button.Style>
+                                        <Style TargetType="Button">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Grid>
+                                                            <Ellipse x:Name="fillEllipse" Fill="Linen" />
+                                                            <Ellipse>
+                                                                <Ellipse.Fill>
+                                                                    <RadialGradientBrush>
+                                                                        <GradientStop Offset="0" Color="#00000000" />
+                                                                        <GradientStop Offset="0.88" Color="#00000000" />
+                                                                        <GradientStop Offset="1" Color="#80000000" />
+                                                                    </RadialGradientBrush>
+                                                                </Ellipse.Fill>
+                                                            </Ellipse>
+                                                            <Ellipse x:Name="highlightCircle" Margin="10">
+                                                                <Ellipse.Fill>
+                                                                    <LinearGradientBrush>
+                                                                        <GradientStop Offset="0" Color="#50FFFFFF" />
+                                                                        <GradientStop Offset="0.5" Color="#00FFFFFF" />
+                                                                        <GradientStop Offset="1" Color="#50FFFFFF" />
+                                                                    </LinearGradientBrush>
+                                                                </Ellipse.Fill>
+                                                            </Ellipse>
+                                                            <ContentPresenter
+                                                                x:Name="content"
+                                                                HorizontalAlignment="Center"
+                                                                VerticalAlignment="Center"
+                                                                Content="{Binding Name}" />
+                                                        </Grid>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsPressed" Value="True">
+                                                                <Setter TargetName="highlightCircle" Property="Fill">
+                                                                    <Setter.Value>
+                                                                        <LinearGradientBrush StartPoint="0.3,0" EndPoint="0.7,1">
+                                                                            <GradientStop Offset="0" Color="#50FFFFFF" />
+                                                                            <GradientStop Offset="0.5" Color="#00FFFFFF" />
+                                                                            <GradientStop Offset="1" Color="#50FFFFFF" />
+                                                                        </LinearGradientBrush>
+                                                                    </Setter.Value>
+                                                                </Setter>
+                                                                <Setter TargetName="content" Property="RenderTransform">
+                                                                    <Setter.Value>
+                                                                        <TranslateTransform X="0.5" Y="0.5" />
+                                                                    </Setter.Value>
+                                                                </Setter>
+                                                            </Trigger>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="fillEllipse" Property="Fill" Value="Gainsboro" />
+                                                            </Trigger>
+                                                            <DataTrigger Binding="{Binding Select}" Value="True">
+                                                                <Setter TargetName="fillEllipse" Property="Stroke" Value="Orange" />
+                                                                <Setter TargetName="fillEllipse" Property="StrokeThickness" Value="5" />
+                                                            </DataTrigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.Resources>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>
