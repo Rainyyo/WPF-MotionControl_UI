@@ -285,26 +285,41 @@
                     Margin="0,8"
                     HorizontalAlignment="Center"
                     Orientation="Horizontal">
-                    <Button Command="{Binding HomeCommand}" Style="{StaticResource NavButton}">
+                    <Button
+                        Command="{Binding Command}"
+                        CommandParameter="主页"
+                        Style="{StaticResource NavButton}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Margin="0,0,4,0" Text="🏠" />
                             <TextBlock Text="主页" />
                         </StackPanel>
                     </Button>
                     <Button
-                        Command="{Binding ParamsConfigCommand}"
+                        Command="{Binding Command}"
+                        CommandParameter="参数"
                         IsEnabled="{Binding CurRole, Converter={StaticResource Role2IsBooleanConverter}, ConverterParameter={x:Static sysclass:Role.Engineer}}"
                         Style="{StaticResource NavButton}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Margin="0,0,4,0" Text="⚙" />
                             <TextBlock Text="参数配置" />
                         </StackPanel>
-
                     </Button>
-                    <Button Command="{Binding MaterialCommand}" Style="{StaticResource NavButton}">
+                    <Button
+                        Command="{Binding Command}"
+                        CommandParameter="料号"
+                        Style="{StaticResource NavButton}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Margin="0,0,4,0" Text="📋" />
                             <TextBlock Text="料号" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        Command="{Binding Command}"
+                        CommandParameter="MES"
+                        Style="{StaticResource NavButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Margin="0,0,4,0" Text="💻" />
+                            <TextBlock Text="MES" />
                         </StackPanel>
                     </Button>
                 </StackPanel>

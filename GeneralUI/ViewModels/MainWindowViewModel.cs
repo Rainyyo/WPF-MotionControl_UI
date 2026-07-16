@@ -96,6 +96,12 @@ namespace GeneralUI.ViewModels
             get { return rightCameraState; }
             set { SetProperty(ref rightCameraState, value); }
         }
+        private bool pLCState;
+        public bool PLCState
+        {
+            get { return pLCState; }
+            set { SetProperty(ref pLCState, value); }
+        }
         private string loginStateStr;
         public string LoginStateStr
         {
@@ -177,11 +183,12 @@ namespace GeneralUI.ViewModels
                         }
                         catch (Exception ex)
                         {
+                            r = false;
                             aggregator.SendMessage("ErrorLock;绝对值伺服读取出错", "Run");
-                            aggregator.SendMessage("绝对值伺服读取出错", "Print");
-
+                            aggregator.SendMessage("绝对值伺服读取出错", "Print");                         
                             logger.Error(ex);
                         }
+                        AxisState = r;
                     }
                     else
                     {
@@ -192,7 +199,7 @@ namespace GeneralUI.ViewModels
             }
             Task.Run(() =>
             {
-                var r = pLC.Connect(PlcIp);
+                var r = PLCState = pLC.Connect(PlcIp);
                 if (r)
                 {
                     System.Threading.Thread.Sleep(100);
@@ -231,7 +238,8 @@ namespace GeneralUI.ViewModels
                 Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
                   {
                       regionManager.RequestNavigate("ContentRegion", "HomePage");
-                      regionManager.RequestNavigate("SidebarRegion", "AxisJogPage");
+                      regionManager.RequestNavigate("SidebarRegion", "AxisJogPage"); 
+                      //regionManager.RequestNavigate("ContentRegion", "MESPage");
                   }), System.Windows.Threading.DispatcherPriority.ContextIdle);
             }
 
@@ -249,29 +257,36 @@ namespace GeneralUI.ViewModels
             SidebarVisible = !SidebarVisible;
 
         });
-
-        // 主页导航命令
-        private DelegateCommand _homeCommand;
-        public DelegateCommand HomeCommand => _homeCommand ??= new DelegateCommand(() =>
+        private DelegateCommand<object> _command;
+        public DelegateCommand<object> Command => _command ??= new DelegateCommand<object>((param) =>
         {
-            // TODO: 切换到主页Region
-            regionManager.RequestNavigate("ContentRegion", "HomePage");
-            SidebarVisible = false;
-        });
+            switch (param.ToString())
+            {
+                case "主页":
+                    regionManager.RequestNavigate("ContentRegion", "HomePage");
+                    break;
+                case "参数":
+                    // TODO: 切换到参数配置Region  
+                    regionManager.RequestNavigate("ContentRegion", "ParamPage");
+                    break;
+                case "料号":
+                    regionManager.RequestNavigate("ContentRegion", "PartNumPage");
+                    break;
+                case "MES":
+                    try
+                    {
+                        //regionManager.RequestNavigate("ContentRegion", "MESPage");
+                    }
+                    catch (Exception)
+                    {
+                        throw;
+                    }
 
-        // 参数配置导航命令
-        private DelegateCommand _paramsConfigCommand;
-        public DelegateCommand ParamsConfigCommand => _paramsConfigCommand ??= new DelegateCommand(() =>
-        {
-            // TODO: 切换到参数配置Region
-        });
-
-        // 料号导航命令
-        private DelegateCommand _materialCommand;
-        public DelegateCommand MaterialCommand => _materialCommand ??= new DelegateCommand(() =>
-        {
-            // TODO: 切换到料号Region            
-            regionManager.RequestNavigate("ContentRegion", "PartNumPage");
+                    break;
+                default:
+                    // TODO: 默认处理
+                    break;
+            }
             SidebarVisible = false;
         });
         private DelegateCommand<object> _loginCommand;
@@ -313,7 +328,7 @@ namespace GeneralUI.ViewModels
                                 SidebarVisible = false;
                                 IsActive = loginState.IsAcitve;
                                 regionManager.RequestNavigate("ContentRegion", "HomePage");
-                            }                           
+                            }
                         }
                     }
                     break;
@@ -323,7 +338,6 @@ namespace GeneralUI.ViewModels
             }
 
         });
-
         #endregion
         #region 构造函数
         public MainWindowViewModel(IRegionManager _regionManager, IContainerProvider containerProvider)
@@ -607,7 +621,7 @@ namespace GeneralUI.ViewModels
             var loginstate = _authnAndAuthzService.GetLoginState();
             CurRole = loginstate.Role;
             LoginStateStr = $"{loginstate.UserName}";
-            IsActive= loginstate.IsAcitve;
+            IsActive = loginstate.IsAcitve;
         }
         #endregion
     }

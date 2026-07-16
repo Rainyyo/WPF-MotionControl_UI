@@ -1,0 +1,416 @@
+﻿<UserControl
+    x:Class="GeneralUI.Views.Page.ParamPage.IOPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:GeneralMotionControlProject.WPF.Views;assembly=GeneralMotionControlProject.WPF"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:GeneralUI.Views.Page.Home"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DesignHeight="650"
+    d:DesignWidth="950"
+    mc:Ignorable="d">
+    <UserControl.Resources>
+        <Style x:Key="RecipeButtonStyle" TargetType="RadioButton">
+            <Setter Property="Width" Value="40" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Margin" Value="5" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="Gray"
+                            BorderThickness="1"
+                            CornerRadius="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter Property="Background" Value="DodgerBlue" />
+                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                </Trigger>
+                <Trigger Property="IsChecked" Value="False">
+                    <Setter Property="Background" Value="LightGray" />
+                    <Setter Property="Foreground" Value="Black" />
+                    <Setter Property="FontWeight" Value="Normal" />
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="LightBlue" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="CMDButton" TargetType="Button">
+            <Setter Property="Width" Value="115" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Background" Value="White" />
+        </Style>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition />
+            <RowDefinition />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <Grid Grid.RowSpan="2">
+            <GroupBox Header="输入">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition />
+                        <RowDefinition />
+                    </Grid.RowDefinitions>
+                    <StackPanel>
+                        <GroupBox Header="机械手1上大气缸">
+                            <StackPanel>
+                                <controls:AxisIOInputCell State="{Binding EXI[0]}" StateName="EXI0(左上大超声波气缸1置位)" />
+                                <controls:AxisIOInputCell State="{Binding EXI[1]}" StateName="EXI1(左上大超声波气缸1复位)" />
+                            </StackPanel>
+                        </GroupBox>
+                        <GroupBox Header="机械手1下小气缸">
+                            <StackPanel>
+                                <controls:AxisIOInputCell State="{Binding EXI[2]}" StateName="EXI2(左下小超声波气缸2置位)" />
+                                <controls:AxisIOInputCell State="{Binding EXI[3]}" StateName="EXI3(左下小超声波气缸2复位)" />
+                            </StackPanel>
+                        </GroupBox>
+                    </StackPanel>
+                    <GroupBox Grid.Column="1" Header="机械手1超声波">
+                        <StackPanel>
+                            <controls:AxisIOInputCell State="{Binding EXI[8]}" StateName="EXI8(左Alarm报警)" />
+                            <controls:AxisIOInputCell State="{Binding EXI[9]}" StateName="EXI9(左PB_Release完成信号)" />
+                            <controls:AxisIOInputCell State="{Binding EXI[10]}" StateName="EXI10(左Ready准备好)" />
+                            <controls:AxisIOInputCell State="{Binding EXI[11]}" StateName="EXI11(左Wend on焊接中)" />
+                        </StackPanel>
+                    </GroupBox>
+                    <StackPanel Grid.Row="1">
+                        <GroupBox Header="机械手2上大气缸">
+                            <StackPanel>
+                                <controls:AxisIOInputCell State="{Binding EXI[4]}" StateName="EXI4(右上大超声波气缸1置位)" />
+                                <controls:AxisIOInputCell State="{Binding EXI[5]}" StateName="EXI5(右上大超声波气缸1复位)" />
+                            </StackPanel>
+                        </GroupBox>
+                        <GroupBox Header="机械手2下小气缸">
+                            <StackPanel>
+                                <controls:AxisIOInputCell State="{Binding EXI[6]}" StateName="EXI6(右下小超声波气缸2置位)" />
+                                <controls:AxisIOInputCell State="{Binding EXI[7]}" StateName="EXI7(右下小超声波气缸2复位)" />
+                            </StackPanel>
+                        </GroupBox>
+                    </StackPanel>
+                    <GroupBox
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        Header="机械手2超声波">
+                        <StackPanel>
+                            <controls:AxisIOInputCell State="{Binding EXI[12]}" StateName="EXI12(右Alarm报警)" />
+                            <controls:AxisIOInputCell State="{Binding EXI[13]}" StateName="EXI13(右PB_Release完成信号)" />
+                            <controls:AxisIOInputCell State="{Binding EXI[14]}" StateName="EXI14(右Ready准备好)" />
+                            <controls:AxisIOInputCell State="{Binding EXI[15]}" StateName="EXI15(右Wend on焊接中)" />
+                        </StackPanel>
+                    </GroupBox>
+                </Grid>
+            </GroupBox>
+        </Grid>
+        <GroupBox
+            Grid.RowSpan="2"
+            Grid.Column="1"
+            Header="输出">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition />
+                    <RowDefinition />
+                    <RowDefinition Height="auto" />
+                </Grid.RowDefinitions>
+                <StackPanel>
+                    <GroupBox Header="超声波1">
+                        <WrapPanel>
+                            <RadioButton
+                                Command="{Binding PresetCommand}"
+                                CommandParameter="L1"
+                                Content="配方1"
+                                GroupName="LeftRecipeGroup"
+                                IsEnabled="{Binding IsBusy, Converter={StaticResource BooleanReversalConverter}}"
+                                Style="{StaticResource RecipeButtonStyle}" />
+
+                            <RadioButton
+                                Command="{Binding PresetCommand}"
+                                CommandParameter="L2"
+                                Content="配方2"
+                                GroupName="LeftRecipeGroup"
+                                IsEnabled="{Binding IsBusy, Converter={StaticResource BooleanReversalConverter}}"
+                                Style="{StaticResource RecipeButtonStyle}" />
+
+                            <RadioButton
+                                Command="{Binding PresetCommand}"
+                                CommandParameter="L3"
+                                Content="配方3"
+                                GroupName="LeftRecipeGroup"
+                                IsEnabled="{Binding IsBusy, Converter={StaticResource BooleanReversalConverter}}"
+                                Style="{StaticResource RecipeButtonStyle}" />
+
+                            <RadioButton
+                                Command="{Binding PresetCommand}"
+                                CommandParameter="L4"
+                                Content="配方4"
+                                GroupName="LeftRecipeGroup"
+                                IsEnabled="{Binding IsBusy, Converter={StaticResource BooleanReversalConverter}}"
+                                Style="{StaticResource RecipeButtonStyle}" />
+
+                            <RadioButton
+                                Command="{Binding PresetCommand}"
+                                CommandParameter="L5"
+                                Content="配方5"
+                                GroupName="LeftRecipeGroup"
+                                IsEnabled="{Binding IsBusy, Converter={StaticResource BooleanReversalConverter}}"
+                                Style="{StaticResource RecipeButtonStyle}" />
+
+                            <RadioButton
+                                Command="{Binding PresetCommand}"
+                                CommandParameter="L6"
+                                Content="配方6"
+                                GroupName="LeftRecipeGroup"
+                                IsEnabled="{Binding IsBusy, Converter={StaticResource BooleanReversalConverter}}"
+                                Style="{StaticResource RecipeButtonStyle}" />
+
+                            <RadioButton
+                                Command="{Binding PresetCommand}"
+                                CommandParameter="L7"
+                                Content="配方7"
+                                GroupName="LeftRecipeGroup"
+                                IsEnabled="{Binding IsBusy, Converter={StaticResource BooleanReversalConverter}}"
+                                Style="{StaticResource RecipeButtonStyle}" />
+                        </WrapPanel>
+                    </GroupBox>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Row="1" Grid.Column="0">
+                            <StackPanel Margin="5" Orientation="Horizontal">
+                                <controls:AxisStatusCell State="{Binding EXO[0]}" />
+                                <Button
+                                    Command="{Binding IOOutCommand}"
+                                    CommandParameter="0"
+                                    Content="【EXO0】左复位"
+                                    IsEnabled="{Binding IsBusy, Converter={StaticResource BooleanReversalConverter}}"
+                                    Style="{StaticResource CMDButton}" />
+                            </StackPanel>
+
+                            <StackPanel Margin="5" Orientation="Horizontal">
+                                <controls:AxisStatusCell State="{Binding EXO[3]}" />
+                                <Button
+                                    Command="{Binding IOOutCommand}"
+                                    CommandParameter="3"
+                                    Content="【EXO3】左启动"
+                                    IsEnabled="{Binding IsBusy, Converter={StaticResource BooleanReversalConverter}}"
+                                    Style="{StaticResource CMDButton}" />
+                                <CheckBox
+                                    VerticalAlignment="Center"
+                                    Content="自动复位"
+                                    IsChecked="{Binding IsAutoReset}" />
+                                <StackPanel />
+                            </StackPanel>
+                            <StackPanel Margin="5" Orientation="Horizontal">
+                                <controls:AxisStatusCell State="{Binding EXO[4]}" />
+                                <Button
+                                    Command="{Binding IOOutCommand}"
+                                    CommandParameter="4"
+                                    Content="【EXO4】左急停"
+                                    IsEnabled="{Binding IsBusy, Converter={StaticResource BooleanReversalConverter}}"
+                                    Style="{StaticResource CMDButton}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Grid.Column="1">
+
+                            <StackPanel Margin="5" Orientation="Horizontal">
+                                <!--<controls:AxisStatusCell State="{Binding EXO[5]}" />-->
+                                <Button
+                                    Command="{Binding IOOutCommand}"
+                                    CommandParameter="7"
+                                    Content="左超声波大气缸复位"
+                                    IsEnabled="{Binding IsBusy, Converter={StaticResource BooleanReversalConverter}}"
+                                    Style="{StaticResource CMDButton}" />
+                            </StackPanel>
+                            <StackPanel Margin="5" Orientation="Horizontal">
+                                <Button
+                                    Command="{Binding IOOutCommand}"
+                                    CommandParameter="6"
+                                    Content="左超声波大气缸置位"
+                                    IsEnabled="{Binding IsBusy, Converter={StaticResource BooleanReversalConverter}}"
+                                    Style="{StaticResource CMDButton}" />
+                            </StackPanel>
+                            <StackPanel>
+                                <controls:AxisIOOutputCell
+                                    IsChecked="{Binding EXO[5], Mode=TwoWay}"
+                                    OutCommand="{Binding IOOutCommand}"
+                                    OutCommandParameter="5"
+                                    StateName="【EXO5】左超声波吹气" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+                <StackPanel Grid.Row="1" Grid.Column="2">
+                    <GroupBox
+                        Grid.Row="0"
+                        Grid.ColumnSpan="2"
+                        Header="右配方">
+                        <WrapPanel>
+                            <RadioButton
+                                Command="{Binding PresetCommand}"
+                                CommandParameter="R1"
+                                Content="配方1"
+                                GroupName="RightRecipeGroup"
+                                IsEnabled="{Binding IsBusy, Converter={StaticResource BooleanReversalConverter}}"
+                                Style="{StaticResource RecipeButtonStyle}" />
+
+                            <RadioButton
+                                Command="{Binding PresetCommand}"
+                                CommandParameter="R2"
+                                Content="配方2"
+                                GroupName="RightRecipeGroup"
+                                IsEnabled="{Binding IsBusy, Converter={StaticResource BooleanReversalConverter}}"
+                                Style="{StaticResource RecipeButtonStyle}" />
+
+                            <RadioButton
+                                Command="{Binding PresetCommand}"
+                                CommandParameter="R3"
+                                Content="配方3"
+                                GroupName="RightRecipeGroup"
+                                IsEnabled="{Binding IsBusy, Converter={StaticResource BooleanReversalConverter}}"
+                                Style="{StaticResource RecipeButtonStyle}" />
+
+                            <RadioButton
+                                Command="{Binding PresetCommand}"
+                                CommandParameter="R4"
+                                Content="配方4"
+                                GroupName="RightRecipeGroup"
+                                IsEnabled="{Binding IsBusy, Converter={StaticResource BooleanReversalConverter}}"
+                                Style="{StaticResource RecipeButtonStyle}" />
+
+                            <RadioButton
+                                Command="{Binding PresetCommand}"
+                                CommandParameter="R5"
+                                Content="配方5"
+                                GroupName="RightRecipeGroup"
+                                IsEnabled="{Binding IsBusy, Converter={StaticResource BooleanReversalConverter}}"
+                                Style="{StaticResource RecipeButtonStyle}" />
+
+                            <RadioButton
+                                Command="{Binding PresetCommand}"
+                                CommandParameter="R6"
+                                Content="配方6"
+                                GroupName="RightRecipeGroup"
+                                IsEnabled="{Binding IsBusy, Converter={StaticResource BooleanReversalConverter}}"
+                                Style="{StaticResource RecipeButtonStyle}" />
+
+                            <RadioButton
+                                Command="{Binding PresetCommand}"
+                                CommandParameter="R7"
+                                Content="配方7"
+                                GroupName="RightRecipeGroup"
+                                IsEnabled="{Binding IsBusy, Converter={StaticResource BooleanReversalConverter}}"
+                                Style="{StaticResource RecipeButtonStyle}" />
+                        </WrapPanel>
+                    </GroupBox>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Row="1">
+                            <StackPanel Margin="5" Orientation="Horizontal">
+                                <controls:AxisStatusCell State="{Binding EXO[8]}" />
+                                <Button
+                                    Command="{Binding IOOutCommand}"
+                                    CommandParameter="8"
+                                    Content="【EXO8】右复位"
+                                    IsEnabled="{Binding IsBusy, Converter={StaticResource BooleanReversalConverter}}"
+                                    Style="{StaticResource CMDButton}" />
+                            </StackPanel>
+                            <StackPanel Margin="5" Orientation="Horizontal">
+                                <controls:AxisStatusCell State="{Binding EXO[11]}" />
+                                <Button
+                                    Command="{Binding IOOutCommand}"
+                                    CommandParameter="11"
+                                    Content="【EXO11】右启动"
+                                    IsEnabled="{Binding IsBusy, Converter={StaticResource BooleanReversalConverter}}"
+                                    Style="{StaticResource CMDButton}" />
+                                <CheckBox
+                                    VerticalAlignment="Center"
+                                    Content="自动复位"
+                                    IsChecked="{Binding IsAutoReset}" />
+                                <StackPanel />
+                            </StackPanel>
+                            <StackPanel Margin="5" Orientation="Horizontal">
+                                <controls:AxisStatusCell State="{Binding EXO[12]}" />
+                                <Button
+                                    Command="{Binding IOOutCommand}"
+                                    CommandParameter="12"
+                                    Content="【EXO12】右急停"
+                                    IsEnabled="{Binding IsBusy, Converter={StaticResource BooleanReversalConverter}}"
+                                    Style="{StaticResource CMDButton}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Grid.Column="1">
+
+                            <StackPanel Margin="5" Orientation="Horizontal">
+                                <Button
+                                    Command="{Binding IOOutCommand}"
+                                    CommandParameter="15"
+                                    Content="右超声波大气缸复位"
+                                    IsEnabled="{Binding IsBusy, Converter={StaticResource BooleanReversalConverter}}"
+                                    Style="{StaticResource CMDButton}" />
+                            </StackPanel>
+                            <StackPanel Margin="5" Orientation="Horizontal">
+                                <Button
+                                    Command="{Binding IOOutCommand}"
+                                    CommandParameter="14"
+                                    Content="右超声波大气缸置位"
+                                    IsEnabled="{Binding IsBusy, Converter={StaticResource BooleanReversalConverter}}"
+                                    Style="{StaticResource CMDButton}" />
+                            </StackPanel>
+                            <StackPanel>
+                                <controls:AxisIOOutputCell
+                                    IsChecked="{Binding EXO[13], Mode=TwoWay}"
+                                    OutCommand="{Binding IOOutCommand}"
+                                    OutCommandParameter="13"
+                                    StateName="【EXO13】右超声波吹气" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+                <GroupBox Grid.Row="2" Header="触发飞拍测试">
+                    <StackPanel Orientation="Vertical">
+                        <StackPanel Margin="0,1,0,0" Orientation="Horizontal">
+                            <TextBlock
+                                Width="80"
+                                VerticalAlignment="Center"
+                                Text="相机1拍照触发" />
+                            <Button Command="{Binding LeftGrabTriggerCommand}" Content="Set" />
+                        </StackPanel>
+                        <StackPanel Margin="0,1,0,0" Orientation="Horizontal">
+                            <TextBlock
+                                Width="80"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource ParamNameTextBlockStyle}"
+                                Text="相机2照触发" />
+                            <Button Command="{Binding RightGrabTriggerCommand}" Content="Set" />
+                        </StackPanel>
+                    </StackPanel>
+                </GroupBox>
+            </Grid>
+        </GroupBox>
+    </Grid>
+
+</UserControl>

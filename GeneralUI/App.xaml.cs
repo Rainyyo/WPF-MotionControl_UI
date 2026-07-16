@@ -7,11 +7,14 @@ using GeneralUI.ViewModels.Dialog;
 using GeneralUI.ViewModels.Dialog.Login;
 using GeneralUI.ViewModels.Page;
 using GeneralUI.ViewModels.Page.Home;
+using GeneralUI.ViewModels.Page.ParamPage;
 using GeneralUI.Views;
 using GeneralUI.Views.Dialog;
 using GeneralUI.Views.Dialog.Login;
 using GeneralUI.Views.Page;
 using GeneralUI.Views.Page.Home;
+using GeneralUI.Views.Page.Home.ParamPage;
+using GeneralUI.Views.Page.ParamPage;
 using Microsoft.EntityFrameworkCore;
 using Prism.Ioc;
 using System;
@@ -77,9 +80,14 @@ namespace GeneralUI
             containerRegistry.RegisterForNavigation<AxisJogPage, AxisJogPageViewModel>();
             containerRegistry.RegisterForNavigation<SidebarPage, SidebarPageViewModel>();
             containerRegistry.RegisterForNavigation<PartNumPage, PartNumPageViewModel>();
+            containerRegistry.RegisterForNavigation<ParamPage, ParamPageViewModel>();
+
+            containerRegistry.RegisterForNavigation<IOPage, IOPageViewModel>();
 
             containerRegistry.RegisterForNavigation<HandView1, HandView1ViewModel>();
             containerRegistry.RegisterForNavigation<HandView2, HandView2ViewModel>();
+
+            
 
 
             
