@@ -1,0 +1,89 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+	  <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="Assets\Vision\add-line.png" />
+    <None Remove="Assets\Vision\CattlePen.png" />
+    <None Remove="Assets\Vision\CircleMatching.png" />
+    <None Remove="Assets\Vision\error处理模板.png" />
+    <None Remove="Assets\Vision\http数据交互模板.png" />
+    <None Remove="Assets\Vision\layout-sidebar-inset-reverse.png" />
+    <None Remove="Assets\Vision\single.png" />
+    <None Remove="Assets\Vision\两点最短地表路径.png" />
+    <None Remove="Assets\Vision\六边形.png" />
+    <None Remove="Assets\Vision\创建目录模板.png" />
+    <None Remove="Assets\Vision\动态查询条件模板.png" />
+    <None Remove="Assets\Vision\双圆.png" />
+    <None Remove="Assets\Vision\双星星.png" />
+    <None Remove="Assets\Vision\变形工具.png" />
+    <None Remove="Assets\Vision\堆积面积.png" />
+    <None Remove="Assets\Vision\大桥.png" />
+    <None Remove="Assets\Vision\扫码.png" />
+    <None Remove="Assets\Vision\插入-求交点.png" />
+    <None Remove="Assets\Vision\方块.png" />
+    <None Remove="Assets\Vision\相对坐标.png" />
+    <None Remove="Assets\Vision\矩形.png" />
+    <None Remove="Assets\Vision\距离.png" />
+    <None Remove="Assets\Vision\路障.png" />
+    <None Remove="Assets\Vision\轮廓.png" />
+    <None Remove="Assets\Vision\预处理02.png" />
+    <None Remove="Assets\Vision\颜色板图标.png" />
+    <None Remove="Assets\运行.png" />
+  </ItemGroup>
+  <ItemGroup>
+	  <PackageReference Include="Newtonsoft.Json" Version="13.0.2" />
+	  <PackageReference Include="NLog" Version="5.3.2" />
+	  <PackageReference Include="gong-wpf-dragdrop" Version="3.2.1" />
+    <PackageReference Include="Prism.Wpf" Version="8.1.97" />
+	  <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="7.0.3" />
+  </ItemGroup>
+	<ItemGroup>
+		<Reference Include="GeneralMotionControlProject.Common">
+		  <HintPath>..\..\..\source\repos\GeneralMotionControlProject\GeneralMotionControlProject.Common\bin\Debug\netstandard2.0\GeneralMotionControlProject.Common.dll</HintPath>
+		</Reference>
+		<Reference Include="GeneralMotionControlProject.WPF">
+		  <HintPath>..\..\..\source\repos\GeneralMotionControlProject\GeneralMotionControlProject.WPF\bin\Debug\net6.0-windows\GeneralMotionControlProject.WPF.dll</HintPath>
+		</Reference>
+		<Reference Include="halcondotnet">
+			<HintPath>C:\Program Files\MVTec\HALCON-20.11-Steady\bin\dotnet35\halcondotnet.dll</HintPath>
+		</Reference>
+		<Reference Include="HalconViewer">
+		  <HintPath>..\GeneralUI\bin\Debug\net6.0-windows\HalconViewer.dll</HintPath>
+		</Reference>
+		<Reference Include="ViewROI">
+		  <HintPath>..\GeneralUI\bin\Debug\net6.0-windows\ViewROI.dll</HintPath>
+		</Reference>		
+	</ItemGroup>
+	<ItemGroup>
+	  <Resource Include="Assets\Vision\add-line.png" />
+	  <Resource Include="Assets\Vision\CattlePen.png" />
+	  <Resource Include="Assets\Vision\CircleMatching.png" />
+	  <Resource Include="Assets\Vision\error处理模板.png" />
+	  <Resource Include="Assets\Vision\http数据交互模板.png" />
+	  <Resource Include="Assets\Vision\layout-sidebar-inset-reverse.png" />
+	  <Resource Include="Assets\Vision\single.png" />
+	  <Resource Include="Assets\Vision\两点最短地表路径.png" />
+	  <Resource Include="Assets\Vision\六边形.png" />
+	  <Resource Include="Assets\Vision\创建目录模板.png" />
+	  <Resource Include="Assets\Vision\动态查询条件模板.png" />
+	  <Resource Include="Assets\Vision\双圆.png" />
+	  <Resource Include="Assets\Vision\双星星.png" />
+	  <Resource Include="Assets\Vision\变形工具.png" />
+	  <Resource Include="Assets\Vision\堆积面积.png" />
+	  <Resource Include="Assets\Vision\大桥.png" />
+	  <Resource Include="Assets\Vision\扫码.png" />
+	  <Resource Include="Assets\Vision\插入-求交点.png" />
+	  <Resource Include="Assets\Vision\方块.png" />
+	  <Resource Include="Assets\Vision\相对坐标.png" />
+	  <Resource Include="Assets\Vision\矩形.png" />
+	  <Resource Include="Assets\Vision\距离.png" />
+	  <Resource Include="Assets\Vision\路障.png" />
+	  <Resource Include="Assets\Vision\轮廓.png" />
+	  <Resource Include="Assets\Vision\预处理02.png" />
+	  <Resource Include="Assets\Vision\颜色板图标.png" />
+	  <Resource Include="Assets\运行.png" />
+	</ItemGroup>
+</Project>

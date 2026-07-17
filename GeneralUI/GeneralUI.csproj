@@ -28,6 +28,7 @@
     <PackageReference Include="System.IO.Ports" Version="10.0.9" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\GeneralMotionControlProject.Vision\GeneralMotionControlProject.Vision.csproj" />
     <ProjectReference Include="..\GeneralUI.Data\GeneralUI.Data.csproj" />
   </ItemGroup>
   <ItemGroup>
@@ -36,9 +37,6 @@
     </Reference>
     <Reference Include="GeneralMotionControlProject.Common">
       <HintPath>bin\Debug\net6.0-windows\GeneralMotionControlProject.Common.dll</HintPath>
-    </Reference>
-    <Reference Include="GeneralMotionControlProject.Vision">
-      <HintPath>bin\Debug\net6.0-windows\GeneralMotionControlProject.Vision.dll</HintPath>
     </Reference>
     <Reference Include="GeneralMotionControlProject.WPF">
       <HintPath>bin\Debug\net6.0-windows\GeneralMotionControlProject.WPF.dll</HintPath>

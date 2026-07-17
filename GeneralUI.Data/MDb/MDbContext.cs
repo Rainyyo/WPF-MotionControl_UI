@@ -16,6 +16,7 @@ namespace GeneralUI.Data.MDb
         {
             propertisSettingsProvider = _propertisSettingsProvider;
         }
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder.UseSqlite($"Data Source={System.IO.Path.Join(System.AppDomain.CurrentDomain.BaseDirectory, propertisSettingsProvider.GetPartnumSettingValue(), propertisSettingsProvider.GetBoardIndexSettingValue().ToString(), "point.db")}");

@@ -1,0 +1,16 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:localconverter="clr-namespace:GeneralMotionControlProject.Vision.Converters"
+    xmlns:wpfconverter="clr-namespace:GeneralMotionControlProject.WPF.Converters;assembly=GeneralMotionControlProject.WPF">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/GeneralMotionControlProject.WPF;component/Styles/Dictionary1.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+    <wpfconverter:RGBHexToBrushConverter x:Key="RGBHexToBrushConverter" />
+    <wpfconverter:BooleanReversalConverter x:Key="BooleanReversalConverter" />
+    <wpfconverter:FloatConverter x:Key="FloatConverter" />
+    <wpfconverter:BooleanAndConverter x:Key="BooleanAndConverter" />
+    <wpfconverter:Int2VisibilityConverter x:Key="Int2VisibilityConverter" />
+    <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    <localconverter:ResultToBrushConverter x:Key="ResultToBrushConverter" />
+</ResourceDictionary>

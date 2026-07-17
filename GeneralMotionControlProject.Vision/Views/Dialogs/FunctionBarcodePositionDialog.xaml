@@ -1,0 +1,235 @@
+﻿<UserControl
+    x:Class="GeneralMotionControlProject.Vision.Views.Dialogs.FunctionBarcodePositionDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:comm="clr-namespace:GeneralMotionControlProject.WPF.Extensions;assembly=GeneralMotionControlProject.WPF"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:halconviewer="clr-namespace:HalconViewer;assembly=HalconViewer"
+    xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+    xmlns:local="clr-namespace:GeneralMotionControlProject.Vision.Views.Dialogs"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:mclass="clr-namespace:GeneralMotionControlProject.Vision.Models"
+    xmlns:prism="http://prismlibrary.com/"
+    d:DesignHeight="600"
+    d:DesignWidth="800"
+    Loaded="UserControl_Loaded"
+    mc:Ignorable="d">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/GeneralMotionControlProject.Vision;component/GlobalStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="WindowOperateButton" TargetType="Button">
+                <Setter Property="Height" Value="30" />
+                <Setter Property="Width" Value="60" />
+            </Style>
+            <Style TargetType="TabItem">
+                <Setter Property="Width" Value="50" />
+            </Style>
+            <Style x:Key="TextBlockParam" TargetType="TextBlock">
+                <Setter Property="Width" Value="70" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+            <Style x:Key="TextBoxParam" TargetType="TextBox">
+                <Setter Property="Width" Value="60" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+            </Style>
+            <Style x:Key="StackPanelParam" TargetType="StackPanel">
+                <Setter Property="Margin" Value="1" />
+            </Style>
+
+        </ResourceDictionary>
+
+    </UserControl.Resources>
+    <prism:Dialog.WindowStyle>
+        <Style TargetType="Window">
+            <Setter Property="prism:Dialog.WindowStartupLocation" Value="CenterScreen" />
+            <Setter Property="Width" Value="800" />
+            <Setter Property="Height" Value="600" />
+        </Style>
+    </prism:Dialog.WindowStyle>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2*" />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <GroupBox Header="图像">
+            <halconviewer:ImageViewer
+                x:Name="CameraImageViewer"
+                Grid.Row="1"
+                AppendHMessage="{Binding CameraAppendHMessage0}"
+                AppendHObject="{Binding CameraAppendHObject0}"
+                AutoRepaint="True"
+                GCStyle="{Binding CameraGCStyle0}"
+                Image="{Binding CameraImage0}"
+                ROIList="{Binding CameraROIList0}"
+                Repaint="{Binding CameraRepaint0}" />
+        </GroupBox>
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition Height="auto" />
+            </Grid.RowDefinitions>
+            <Grid>
+                <StackPanel>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock VerticalAlignment="Center" Text="条码类型:" />
+                            <ComboBox
+                                Width="80"
+                                Margin="10"
+                                IsEnabled="{Binding IsDrawing, Converter={StaticResource BooleanReversalConverter}}"
+                                ItemsSource="{Binding Source={comm:EnumBindingSource {x:Type mclass:SymbolTypeEnum}}}"
+                                SelectedItem="{Binding BarcodePositionParamDisp.SymbolType}" />
+                            <Button
+                                Margin="10,0,0,0"
+                                Padding="2"
+                                VerticalAlignment="Center"
+                                Command="{Binding DrawRec1Command}"
+                                Content="范围" />
+                        </StackPanel>
+
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+            <Grid>
+                <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                    <StackPanel
+                        HorizontalAlignment="Right"
+                        Orientation="Horizontal"
+                        Style="{StaticResource StackPanelParam}">
+                        <TextBlock
+                            Width="80"
+                            Style="{StaticResource TextBlockParam}"
+                            Text="特征位置Row" />
+                        <TextBox
+                            d:Text="0"
+                            Style="{StaticResource TextBoxParam}"
+                            Text="{Binding BarcodePositionParamDisp.ST_Row}">
+                            <TextBox.IsEnabled>
+                                <MultiBinding Converter="{StaticResource BooleanAndConverter}">
+                                    <Binding Converter="{StaticResource BooleanReversalConverter}" Path="IsDrawing" />
+                                    <Binding
+                                        Converter="{StaticResource BooleanReversalConverter}"
+                                        ElementName="isImageCenter"
+                                        Path="IsChecked" />
+                                </MultiBinding>
+                            </TextBox.IsEnabled>
+                        </TextBox>
+                        <TextBlock Width="30" Text="pixel" />
+                    </StackPanel>
+                    <StackPanel
+                        HorizontalAlignment="Right"
+                        Orientation="Horizontal"
+                        Style="{StaticResource StackPanelParam}">
+                        <TextBlock
+                            Width="80"
+                            Style="{StaticResource TextBlockParam}"
+                            Text="特征位置Col" />
+                        <TextBox
+                            d:Text="0"
+                            Style="{StaticResource TextBoxParam}"
+                            Text="{Binding BarcodePositionParamDisp.ST_Column}">
+                            <TextBox.IsEnabled>
+                                <MultiBinding Converter="{StaticResource BooleanAndConverter}">
+                                    <Binding Converter="{StaticResource BooleanReversalConverter}" Path="IsDrawing" />
+                                    <Binding
+                                        Converter="{StaticResource BooleanReversalConverter}"
+                                        ElementName="isImageCenter"
+                                        Path="IsChecked" />
+                                </MultiBinding>
+                            </TextBox.IsEnabled>
+                        </TextBox>
+                        <TextBlock Width="30" Text="pixel" />
+                    </StackPanel>
+                    <StackPanel
+                        HorizontalAlignment="Right"
+                        Orientation="Horizontal"
+                        Style="{StaticResource StackPanelParam}">
+                        <TextBlock
+                            Width="80"
+                            Style="{StaticResource TextBlockParam}"
+                            Text="特征角度" />
+                        <TextBox
+                            d:Text="0"
+                            Style="{StaticResource TextBoxParam}"
+                            Text="{Binding BarcodePositionParamDisp.ST_Angle}">
+                            <TextBox.IsEnabled>
+                                <MultiBinding Converter="{StaticResource BooleanAndConverter}">
+                                    <Binding Converter="{StaticResource BooleanReversalConverter}" Path="IsDrawing" />
+                                    <Binding
+                                        Converter="{StaticResource BooleanReversalConverter}"
+                                        ElementName="isImageCenter"
+                                        Path="IsChecked" />
+                                </MultiBinding>
+                            </TextBox.IsEnabled>
+                        </TextBox>
+                        <TextBlock Width="30" Text="°" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <CheckBox
+                            x:Name="isImageCenter"
+                            Margin="0,0,10,0"
+                            VerticalAlignment="Center"
+                            Command="{Binding ImageCenterCommand}"
+                            CommandParameter="{Binding ElementName=isImageCenter, Path=IsChecked}"
+                            Content="图像中心为&#13;特征位置"
+                            IsChecked="{Binding BarcodePositionParamDisp.IsImageCenter}" />
+                        <Button
+                            Margin="1"
+                            Command="{Binding DrawModelPosCommand}"
+                            Content="特征位置"
+                            Style="{StaticResource WindowOperateButton}" />
+                    </StackPanel>
+                    <Button
+                        Margin="1"
+                        HorizontalAlignment="Right"
+                        Command="{Binding ActionCommand}"
+                        Content="识别"
+                        Style="{StaticResource WindowOperateButton}" />
+                </StackPanel>
+            </Grid>
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="2*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <Button
+                        Margin="1"
+                        Command="{Binding OpenImageCommand}"
+                        Content="打开"
+                        Style="{StaticResource WindowOperateButton}" />
+                </StackPanel>
+
+                <StackPanel
+                    Grid.Column="1"
+                    HorizontalAlignment="Right"
+                    Orientation="Horizontal">
+                    <Button
+                        Margin="1"
+                        Content="确认"
+                        IsDefault="True"
+                        Style="{StaticResource WindowOperateButton}">
+                        <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="Click">
+                                <i:InvokeCommandAction Command="{Binding OperateCommandCommand}" CommandParameter="确认" />
+                            </i:EventTrigger>
+                        </i:Interaction.Triggers>
+                    </Button>
+                    <Button
+                        Margin="1"
+                        Content="取消"
+                        IsCancel="True"
+                        Style="{StaticResource WindowOperateButton}">
+                        <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="Click">
+                                <i:InvokeCommandAction Command="{Binding OperateCommandCommand}" CommandParameter="取消" />
+                            </i:EventTrigger>
+                        </i:Interaction.Triggers>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

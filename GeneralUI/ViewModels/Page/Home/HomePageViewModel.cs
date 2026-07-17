@@ -25,6 +25,7 @@ namespace GeneralUI.ViewModels.Page.Home
             regionManager.RequestNavigate("LeftHandRegion", "HandView1");
             regionManager.RequestNavigate("RightHandRegion", "HandView2");
             regionManager.RequestNavigate("WorkMapRegion", "WorkMapPage");
+            regionManager.Regions["CameraCalibPageRegion"].RequestNavigate("VisionProgramPage");
         }
         public HomePageViewModel(IContainerProvider _containerProvider, IRegionManager _regionManager) : base(_containerProvider)
         {

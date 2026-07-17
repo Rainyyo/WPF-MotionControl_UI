@@ -1,5 +1,5 @@
 using GeneralMotionControlProject.Common.Services;
-using GeneralMotionControlProject.Vision.Services;
+using GeneralMotionControlProject.Vision.Data;
 using GeneralMotionControlProject.WPF.Services;
 using GeneralUI.Data.MainDb;
 using GeneralUI.Data.MDb;
@@ -8,18 +8,22 @@ using GeneralUI.Service;
 using GeneralUI.ViewModels.Dialog;
 using GeneralUI.ViewModels.Dialog.Login;
 using GeneralUI.ViewModels.Page;
+using GeneralUI.ViewModels.Page.CameraPage;
 using GeneralUI.ViewModels.Page.Home;
 using GeneralUI.ViewModels.Page.ParamPage;
 using GeneralUI.Views;
 using GeneralUI.Views.Dialog;
 using GeneralUI.Views.Dialog.Login;
 using GeneralUI.Views.Page;
+using GeneralUI.Views.Page.CameraPage;
 using GeneralUI.Views.Page.Home;
 using GeneralUI.Views.Page.Home.ParamPage;
 using GeneralUI.Views.Page.ParamPage;
 using Microsoft.EntityFrameworkCore;
 using Prism.Ioc;
+using Prism.Modularity;
 using System;
+using System.IO;
 using System.Threading;
 using System.Windows;
 
@@ -66,13 +70,15 @@ namespace GeneralUI
             containerRegistry.Register<MainDbContext>();
             containerRegistry.Register<MDbContext>();
 
+
+
+
+
             containerRegistry.RegisterSingleton<IPLCService, PLCService>("PLC");
             containerRegistry.RegisterSingleton<IServoModbusService, ServoModbusService>("ServoModbus");
             containerRegistry.RegisterSingleton<IAxisCardService, AxisCardService>("GTSCard");
             containerRegistry.RegisterSingleton<IHIKCameraService, HIKCameraService>("LeftCamera");
             containerRegistry.RegisterSingleton<IHIKCameraService, HIKCameraService>("RightCamera");
-
-            containerRegistry.RegisterSingleton<IDrawROI, DrawROI>("DrawROI_Dialog");
 
             containerRegistry.Register<IDialogHostService, DialogHostService>();
             containerRegistry.Register<IAuthnAndAuthzService, AuthnAndAuthzService>();
@@ -86,20 +92,24 @@ namespace GeneralUI
             containerRegistry.RegisterForNavigation<AxisJogPage, AxisJogPageViewModel>();
             containerRegistry.RegisterForNavigation<SidebarPage, SidebarPageViewModel>();
             containerRegistry.RegisterForNavigation<PartNumPage, PartNumPageViewModel>();
-            containerRegistry.RegisterForNavigation<ParamPage, ParamPageViewModel>();
 
+            containerRegistry.RegisterForNavigation<ParamPage, ParamPageViewModel>();
             containerRegistry.RegisterForNavigation<IOPage, IOPageViewModel>();
             containerRegistry.RegisterForNavigation<PointsPage, PointsPageViewModel>();
 
+            containerRegistry.RegisterForNavigation<ACameraPage, ACameraPageViewModel>();
+            containerRegistry.RegisterForNavigation<CameraCalibPage, CameraCalibPageViewModel>();
+
+
+
             containerRegistry.RegisterForNavigation<HandView1, HandView1ViewModel>();
             containerRegistry.RegisterForNavigation<HandView2, HandView2ViewModel>();
-            containerRegistry.RegisterForNavigation<WorkMapPage, WorkMapPageViewModel>();
+            containerRegistry.RegisterForNavigation<WorkMapPage, WorkMapPageViewModel>();   
 
-            
-
-
-            
-
+        }
+        protected override void ConfigureModuleCatalog(IModuleCatalog moduleCatalog)
+        {
+            moduleCatalog.AddModule<GeneralMotionControlProject.Vision.VisionModule>();
         }
 
     }

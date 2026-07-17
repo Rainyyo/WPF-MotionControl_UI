@@ -1,0 +1,255 @@
+<UserControl
+    x:Class="GeneralMotionControlProject.Vision.Dialogs.FunctionCheckReWeldedDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:halconviewer="clr-namespace:HalconViewer;assembly=HalconViewer"
+    xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:prism="http://prismlibrary.com/"
+    d:DesignHeight="400"
+    d:DesignWidth="600"
+    Loaded="UserControl_Loaded"
+    mc:Ignorable="d">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/GeneralMotionControlProject.Vision;component/GlobalStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="WindowOperateButton" TargetType="Button">
+                <Setter Property="Height" Value="30" />
+                <Setter Property="Width" Value="60" />
+            </Style>
+            <Style TargetType="TabItem">
+                <Setter Property="Width" Value="50" />
+            </Style>
+            <Style x:Key="TextBlockParam" TargetType="TextBlock">
+                <Setter Property="Width" Value="70" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+            <Style x:Key="TextBoxParam" TargetType="TextBox">
+                <Setter Property="Width" Value="60" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+            </Style>
+            <Style x:Key="StackPanelParam" TargetType="StackPanel">
+                <Setter Property="Margin" Value="1" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <prism:Dialog.WindowStyle>
+        <Style TargetType="Window">
+            <Setter Property="prism:Dialog.WindowStartupLocation" Value="CenterScreen" />
+            <Setter Property="ResizeMode" Value="NoResize" />
+            <Setter Property="Width" Value="600" />
+            <Setter Property="Height" Value="400" />
+        </Style>
+    </prism:Dialog.WindowStyle>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2*" />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <GroupBox Header="图像">
+            <halconviewer:ImageViewer
+                x:Name="CameraImageViewer"
+                Grid.Row="1"
+                AppendHMessage="{Binding CameraAppendHMessage0}"
+                AppendHObject="{Binding CameraAppendHObject0}"
+                AutoRepaint="True"
+                GCStyle="{Binding CameraGCStyle0}"
+                Image="{Binding CameraImage0}"
+                ROIList="{Binding CameraROIList0}"
+                Repaint="{Binding CameraRepaint0}" />
+        </GroupBox>
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition Height="auto" />
+            </Grid.RowDefinitions>
+            <GroupBox Header="操作">
+                <TabControl>
+                    <TabItem Header="画模板">
+                        <Grid>
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Style="{StaticResource StackPanelParam}">
+                                    <TextBlock Style="{StaticResource TextBlockParam}" Text="金字塔层" />
+                                    <TextBox
+                                        d:Text="3"
+                                        Style="{StaticResource TextBoxParam}"
+                                        Text="{Binding MGenShapeModelParam.NumLevels}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Style="{StaticResource StackPanelParam}">
+                                    <TextBlock Style="{StaticResource TextBlockParam}" Text="起始角度(°)" />
+                                    <TextBox
+                                        d:Text="-10"
+                                        Style="{StaticResource TextBoxParam}"
+                                        Text="{Binding MGenShapeModelParam.AngleStart}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Style="{StaticResource StackPanelParam}">
+                                    <TextBlock Style="{StaticResource TextBlockParam}" Text="结束角度(°)" />
+                                    <TextBox
+                                        d:Text="10"
+                                        Style="{StaticResource TextBoxParam}"
+                                        Text="{Binding MGenShapeModelParam.AngleEnd}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Style="{StaticResource StackPanelParam}">
+                                    <TextBlock Style="{StaticResource TextBlockParam}" Text="角度步长(°)" />
+                                    <TextBox
+                                        d:Text="0.8967"
+                                        Style="{StaticResource TextBoxParam}"
+                                        Text="{Binding MGenShapeModelParam.AngleStep}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Style="{StaticResource StackPanelParam}">
+                                    <TextBlock Style="{StaticResource TextBlockParam}" Text="对比度(低)" />
+                                    <TextBox
+                                        d:Text="54"
+                                        Style="{StaticResource TextBoxParam}"
+                                        Text="{Binding MGenShapeModelParam.ThresholdLower}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Style="{StaticResource StackPanelParam}">
+                                    <TextBlock Style="{StaticResource TextBlockParam}" Text="对比度(高)" />
+                                    <TextBox
+                                        d:Text="62"
+                                        Style="{StaticResource TextBoxParam}"
+                                        Text="{Binding MGenShapeModelParam.ThresholdUpper}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Style="{StaticResource StackPanelParam}">
+                                    <TextBlock Style="{StaticResource TextBlockParam}" Text="最小组件" />
+                                    <TextBox
+                                        d:Text="7"
+                                        Style="{StaticResource TextBoxParam}"
+                                        Text="{Binding MGenShapeModelParam.Contrast}" />
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Style="{StaticResource StackPanelParam}">
+                                    <TextBlock Style="{StaticResource TextBlockParam}" Text="最小对比度" />
+                                    <TextBox
+                                        d:Text="3"
+                                        Style="{StaticResource TextBoxParam}"
+                                        Text="{Binding MGenShapeModelParam.MinContrast}" />
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                                <Button
+                                    Command="{Binding CreateShapeModelCommand}"
+                                    Content="画模板"
+                                    IsEnabled="{Binding IsDrawing, Converter={StaticResource BooleanReversalConverter}}"
+                                    Style="{StaticResource WindowOperateButton}" />
+                                <Button
+                                    Command="{Binding SaveShapeModelCommand}"
+                                    Content="保存模板"
+                                    Style="{StaticResource WindowOperateButton}" />
+                            </StackPanel>
+                        </Grid>
+
+                    </TabItem>
+                    <TabItem Header="设置">
+                        <Grid>
+                            <StackPanel>
+                                <CheckBox
+                                    x:Name="isUseCheckBox"
+                                    Margin="5"
+                                    VerticalContentAlignment="Center"
+                                    Command="{Binding IsUseSwitchCommand}"
+                                    CommandParameter="{Binding ElementName=isUseCheckBox, Path=IsChecked}"
+                                    Content="启用"
+                                    IsChecked="{Binding MCheckReWeldedParam.IsUse}" />
+                                <StackPanel Orientation="Horizontal" Style="{StaticResource StackPanelParam}">
+                                    <TextBlock Style="{StaticResource TextBlockParam}" Text="选择模板" />
+                                    <Button Command="{Binding OpenFileCommand}" Content="打开" />
+                                </StackPanel>
+                                <TextBox
+                                    Width="170"
+                                    HorizontalAlignment="Left"
+                                    d:Text="3"
+                                    Style="{StaticResource TextBoxParam}"
+                                    Text="{Binding MCheckReWeldedParam.FileName}" />
+                                <StackPanel Orientation="Horizontal" Style="{StaticResource StackPanelParam}">
+                                    <TextBlock Style="{StaticResource TextBlockParam}" Text="金字塔层" />
+                                    <TextBox
+                                        d:Text="3"
+                                        Style="{StaticResource TextBoxParam}"
+                                        Text="{Binding MCheckReWeldedParam.NumLevels}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Style="{StaticResource StackPanelParam}">
+                                    <TextBlock Style="{StaticResource TextBlockParam}" Text="起始角度(°)" />
+                                    <TextBox
+                                        d:Text="-10"
+                                        Style="{StaticResource TextBoxParam}"
+                                        Text="{Binding MCheckReWeldedParam.AngleStart}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Style="{StaticResource StackPanelParam}">
+                                    <TextBlock Style="{StaticResource TextBlockParam}" Text="结束角度(°)" />
+                                    <TextBox
+                                        d:Text="-10"
+                                        Style="{StaticResource TextBoxParam}"
+                                        Text="{Binding MCheckReWeldedParam.AngleEnd}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Style="{StaticResource StackPanelParam}">
+                                    <TextBlock Style="{StaticResource TextBlockParam}" Text="最小分数" />
+                                    <TextBox
+                                        d:Text="-10"
+                                        Style="{StaticResource TextBoxParam}"
+                                        Text="{Binding MCheckReWeldedParam.MinScore}" />
+                                </StackPanel>
+                                <Button
+                                    HorizontalAlignment="Right"
+                                    Command="{Binding CreateROICommand}"
+                                    Content="区域"
+                                    IsEnabled="{Binding IsDrawing, Converter={StaticResource BooleanReversalConverter}}"
+                                    Style="{StaticResource WindowOperateButton}" />
+                            </StackPanel>
+                            <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom">
+
+                                <Button
+                                    Command="{Binding ActionCommand}"
+                                    Content="识别"
+                                    Style="{StaticResource WindowOperateButton}" />
+                            </StackPanel>
+                        </Grid>
+                    </TabItem>
+                </TabControl>
+            </GroupBox>
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="2*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <Button
+                        Margin="1"
+                        Command="{Binding OpenImageCommand}"
+                        Content="打开"
+                        Style="{StaticResource WindowOperateButton}" />
+                </StackPanel>
+                <StackPanel
+                    Grid.Column="1"
+                    HorizontalAlignment="Right"
+                    Orientation="Horizontal">
+                    <Button
+                        Margin="1"
+                        Content="确认"
+                        IsDefault="True"
+                        Style="{StaticResource WindowOperateButton}">
+                        <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="Click">
+                                <i:InvokeCommandAction Command="{Binding OperateCommandCommand}" CommandParameter="确认" />
+                            </i:EventTrigger>
+                        </i:Interaction.Triggers>
+                    </Button>
+                    <Button
+                        Margin="1"
+                        Content="取消"
+                        IsCancel="True"
+                        Style="{StaticResource WindowOperateButton}">
+                        <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="Click">
+                                <i:InvokeCommandAction Command="{Binding OperateCommandCommand}" CommandParameter="取消" />
+                            </i:EventTrigger>
+                        </i:Interaction.Triggers>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

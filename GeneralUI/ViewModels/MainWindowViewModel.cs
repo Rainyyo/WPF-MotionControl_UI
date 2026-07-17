@@ -8,6 +8,7 @@ using GeneralUI.Data.MainDb;
 using GeneralUI.Data.MDb;
 using GeneralUI.Model;
 using GeneralUI.Service;
+using GeneralUI.ViewModels.Page.CameraPage;
 using GeneralUI.Views.Dialog.Login;
 using GeneralUI.Views.Page;
 using HalconDotNet;
@@ -216,7 +217,7 @@ namespace GeneralUI.ViewModels
                 }
                 catch (Exception ex)
                 {
-                    logger.Error("PLC连接失败"+ ex);
+                    logger.Error("PLC连接失败" + ex);
                 }
             });
             Task.Run(() =>
@@ -241,7 +242,7 @@ namespace GeneralUI.ViewModels
                 }
                 catch (Exception ex)
                 {
-                    logger.Error("相机连接失败"+ex);
+                    logger.Error("相机连接失败" + ex);
                     throw;
                 }
             });
@@ -483,7 +484,7 @@ namespace GeneralUI.ViewModels
         private void LoadGlobalParams()
         {
             try
-            {              
+            {
                 // 1. 确保数据库存在
                 maindb.Database.EnsureCreated();//不存在数据库和表自动进行创建
 
@@ -601,7 +602,7 @@ namespace GeneralUI.ViewModels
                     });
                 }
 
-                _mParam = maindb.GlobalParams.FirstOrDefault(m => m.Name.Contains("CameraCalib") );
+                _mParam = maindb.GlobalParams.FirstOrDefault(m => m.Name.Contains("CameraCalib"));
                 if (_mParam == null)
                 {
                     var CameraCalib = new MPoint
@@ -613,67 +614,67 @@ namespace GeneralUI.ViewModels
                     string jsonValue = JsonConvert.SerializeObject(CameraCalib);
                     maindb.GlobalParams.Add(new GlobalParams
                     {
-                    Name = "CameraCalib1",
+                        Name = "CameraCalib1",
                         Value = jsonValue,
-                        Type = "",
+                        Type = typeof(MPoint).Name,
                         Remark = "CameraCalib1"
                     });
-                maindb.GlobalParams.Add(new GlobalParams
-                {
-                    Name = "CameraCalib2",
-                    Value = jsonValue,
-                    Type = "",
-                    Remark = "CameraCalib2"
-                });
-            }
+                    maindb.GlobalParams.Add(new GlobalParams
+                    {
+                        Name = "CameraCalib2",
+                        Value = jsonValue,
+                        Type = typeof(MPoint).Name,
+                        Remark = "CameraCalib2"
+                    });
+                }
                 _mParam = maindb.GlobalParams.FirstOrDefault(m => m.Name.Contains("Border"));
-            if (_mParam == null)
-            {
-                var BorderSize = 0.0;
-                maindb.GlobalParams.Add(new GlobalParams
+                if (_mParam == null)
                 {
-                    Name = "BorderWidth",
-                    Value = BorderSize.ToString(),
-                    Type = "",
-                    Remark = "大板长"
-                });
-                maindb.GlobalParams.Add(new GlobalParams
+                    var BorderSize = 0.0;
+                    maindb.GlobalParams.Add(new GlobalParams
+                    {
+                        Name = "BorderWidth",
+                        Value = BorderSize.ToString(),
+                        Type = "",
+                        Remark = "大板长"
+                    });
+                    maindb.GlobalParams.Add(new GlobalParams
+                    {
+                        Name = "BorderHeight",
+                        Value = BorderSize.ToString(),
+                        Type = "",
+                        Remark = "大板长"
+                    });
+                }
+                _mParam = maindb.GlobalParams.FirstOrDefault(m => m.Name.Contains("Mark"));
+                if (_mParam == null)
                 {
-                    Name = "BorderHeight",
-                    Value = BorderSize.ToString(),
-                    Type = "",
-                    Remark = "大板长"
-                });
-            }
-            _mParam = maindb.GlobalParams.FirstOrDefault(m => m.Name.Contains("Mark"));
-            if (_mParam == null)
-            {
-                var Mrak = new MPoint
+                    var Mrak = new MPoint
+                    {
+                        X = 0,
+                        Y = 0.0,
+                        Z = 0
+                    };
+                    string jsonValue = JsonConvert.SerializeObject(Mrak);
+                    maindb.GlobalParams.Add(new GlobalParams
+                    {
+                        Name = "Mark1",
+                        Value = jsonValue,
+                        Type = typeof(MPoint).Name,
+                        Remark = "Mark1"
+                    });
+                    maindb.GlobalParams.Add(new GlobalParams
+                    {
+                        Name = "Mark2",
+                        Value = jsonValue,
+                        Type = typeof(MPoint).Name,
+                        Remark = "Mrak2"
+                    });
+                }
+                _mParam = maindb.GlobalParams.FirstOrDefault(m => m.Name.Contains("Delta"));
+                if (_mParam == null)
                 {
-                    X = 0,
-                    Y = 0.0,
-                    Z = 0
-                };
-                string jsonValue = JsonConvert.SerializeObject(Mrak);
-                maindb.GlobalParams.Add(new GlobalParams
-                {
-                    Name = "Mark1",
-                    Value = jsonValue,
-                    Type = "",
-                    Remark = "Mark1"
-                });
-                maindb.GlobalParams.Add(new GlobalParams
-                {
-                    Name = "Mark2",
-                    Value = jsonValue,
-                    Type = "",
-                    Remark = "Mrak2"
-                });
-            }
-            _mParam = maindb.GlobalParams.FirstOrDefault(m => m.Name.Contains("Delta"));
-            if (_mParam == null)
-            {
-                var Delta = new MPoint
+                    var Delta = new MPoint
                     {
                         X = 0,
                         Y = 0.0,
@@ -684,17 +685,70 @@ namespace GeneralUI.ViewModels
                     {
                         Name = "Delta1",
                         Value = jsonValue,
-                        Type = "",
+                        Type = typeof(MPoint).Name,
                         Remark = "Delta1"
                     });
                     maindb.GlobalParams.Add(new GlobalParams
                     {
                         Name = "Delta2",
                         Value = jsonValue,
-                        Type = "",
+                        Type = typeof(MPoint).Name,
                         Remark = "Delta2"
                     });
                 }
+                _mParam = maindb.GlobalParams.FirstOrDefault(m => m.Name.Contains("CalibOffsetPixel"));
+                if (_mParam == null)
+                {
+                    var CalibOffsetPixel = new OffsetPixel1
+                    {
+                        Row0 = 0,
+                        Column0 = 0.0,
+                        Row1 = 0,
+                        Column1 = 0.0,
+                    };
+                    string jsonValue = JsonConvert.SerializeObject(CalibOffsetPixel);
+                    maindb.GlobalParams.Add(new GlobalParams
+                    {
+                        Name = "CalibOffsetPixel1",
+                        Value = jsonValue,
+                        Type = typeof(OffsetPixel1).Name,
+                        Remark = "CalibOffsetPixel1"
+                    });
+                    maindb.GlobalParams.Add(new GlobalParams
+                    {
+                        Name = "CalibOffsetPixel2",
+                        Value = jsonValue,
+                        Type = typeof(OffsetPixel1).Name,
+                        Remark = "CalibOffsetPixel2"
+                    });
+                }
+
+                _mParam = maindb.GlobalParams.FirstOrDefault(m => m.Name.Contains("CameraCalibLazer"));
+                if (_mParam == null)
+                {
+                    var CameraCalibLazer = new MPoint
+                    {
+                        X = 0,
+                        Y = 0.0,
+                        Z = 0
+                    };
+                    string jsonValue = JsonConvert.SerializeObject(CameraCalibLazer);
+                    maindb.GlobalParams.Add(new GlobalParams
+                    {
+                        Name = "CameraCalibLazer1",
+                        Value = jsonValue,
+                        Type = typeof(MPoint).Name,
+                        Remark = "CameraCalibLazer1"
+                    });
+                    maindb.GlobalParams.Add(new GlobalParams
+                    {
+                        Name = "CameraCalibLazer2",
+                        Value = jsonValue,
+                        Type = typeof(MPoint).Name,
+                        Remark = "CameraCalibLazer2"
+                    });
+                }
+                
                 if (maindb.ChangeTracker.HasChanges())
                 {
                     maindb.SaveChanges();
@@ -702,7 +756,7 @@ namespace GeneralUI.ViewModels
                     {
                         AppClosedEventCommand.Execute();
                     }
-                }             
+                }
             }
             catch (Exception ex)
             {
@@ -737,8 +791,8 @@ namespace GeneralUI.ViewModels
                     throw;
                 }
             }
-        }    
-       
+        }
+
         private void UpdateAuthState()
         {
             var loginstate = _authnAndAuthzService.GetLoginState();

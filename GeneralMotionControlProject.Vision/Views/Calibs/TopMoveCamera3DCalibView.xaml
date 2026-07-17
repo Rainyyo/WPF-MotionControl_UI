@@ -1,0 +1,340 @@
+﻿<UserControl
+    x:Class="GeneralMotionControlProject.Vision.Views.Calibs.TopMoveCamera3DCalibView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:halconviewer="clr-namespace:HalconViewer;assembly=HalconViewer"
+    xmlns:local="clr-namespace:GeneralMotionControlProject.Vision.Views.Calibs"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:prism="http://prismlibrary.com/"
+    xmlns:wpfcontrols="clr-namespace:GeneralMotionControlProject.WPF.Views;assembly=GeneralMotionControlProject.WPF"
+    d:DesignHeight="600"
+    d:DesignWidth="800"
+    prism:ViewModelLocator.AutoWireViewModel="False"
+    mc:Ignorable="d">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/GeneralMotionControlProject.Vision;component/GlobalStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="TextBlockParam" TargetType="TextBlock">
+                <Setter Property="Width" Value="70" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+            <Style x:Key="TextBlockUnit" TargetType="TextBlock">
+                <Setter Property="Width" Value="40" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+            <Style x:Key="TextBoxParam" TargetType="TextBox">
+                <Setter Property="Width" Value="60" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+            </Style>
+            <Style x:Key="StackPanelParam" TargetType="StackPanel">
+                <Setter Property="Margin" Value="1" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition />
+            <RowDefinition Height="6*" />
+        </Grid.RowDefinitions>
+        <wpfcontrols:HorizontalStepProgressIndicator Steps="{Binding Steps}" />
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*" />
+                <ColumnDefinition Width="2*" />
+            </Grid.ColumnDefinitions>
+            <GroupBox Header="图像">
+                <halconviewer:ImageViewer
+                    x:Name="CameraImageViewer"
+                    Grid.Row="1"
+                    AppendHMessage="{Binding CameraAppendHMessage0}"
+                    AppendHObject="{Binding CameraAppendHObject0}"
+                    AutoRepaint="True"
+                    GCStyle="{Binding CameraGCStyle0}"
+                    Image="{Binding CameraImage0}"
+                    ROIList="{Binding CameraROIList0}"
+                    Repaint="{Binding CameraRepaint0}" />
+            </GroupBox>
+            <GroupBox Grid.Column="1" Header="操作">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="6*" />
+                        <RowDefinition />
+                    </Grid.RowDefinitions>
+                    <Grid d:Visibility="Collapsed" Visibility="{Binding CurrentIndex, Converter={StaticResource Int2VisibilityConverter}, ConverterParameter=0}">
+                        <StackPanel>
+                            <StackPanel Style="{StaticResource StackPanelParam}">
+                                <Label Margin="0,10,0,0" Content="请选择标定板文件:" />
+                                <StackPanel Margin="10,0,0,0" Orientation="Horizontal">
+                                    <TextBox
+                                        Width="200"
+                                        VerticalAlignment="Center"
+                                        d:Text="calplate_HG_60.cpd"
+                                        Text="{Binding CalibrationPlateFileName}" />
+                                    <Button
+                                        Margin="1"
+                                        Command="{Binding OpenFileCommand}"
+                                        CommandParameter="CalibrationPlate"
+                                        Content="选择" />
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource StackPanelParam}">
+                                <Label Margin="0,10,0,0" Content="请选择相机内参文件:" />
+                                <StackPanel Margin="10,0,0,0" Orientation="Horizontal">
+                                    <TextBox
+                                        Width="200"
+                                        VerticalAlignment="Center"
+                                        d:Text="camera_parameters.dat"
+                                        Text="{Binding CameraParameterFileName}" />
+                                    <Button
+                                        Margin="1"
+                                        Command="{Binding OpenFileCommand}"
+                                        CommandParameter="CameraParameter"
+                                        Content="选择" />
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource StackPanelParam}">
+                                <Label Margin="0,10,0,0" Content="请选择点坐标文件:" />
+                                <StackPanel Margin="10,0,0,0" Orientation="Horizontal">
+                                    <TextBox
+                                        Width="200"
+                                        VerticalAlignment="Center"
+                                        d:Text="points.csv"
+                                        Text="{Binding PointsFileName}" />
+                                    <Button
+                                        Margin="1"
+                                        Command="{Binding OpenFileCommand}"
+                                        CommandParameter="Points"
+                                        Content="选择" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <StackPanel
+                                Margin="10,10,0,0"
+                                Orientation="Horizontal"
+                                Style="{StaticResource StackPanelParam}">
+                                <TextBlock Style="{StaticResource TextBlockParam}" Text="标定板厚度" />
+                                <TextBox
+                                    d:Text="3"
+                                    Style="{StaticResource TextBoxParam}"
+                                    Text="{Binding CalibrationPlateThickness}" />
+                                <TextBlock Style="{StaticResource TextBlockUnit}" Text="mm" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                    <Grid d:Visibility="Collapsed" Visibility="{Binding CurrentIndex, Converter={StaticResource Int2VisibilityConverter}, ConverterParameter=1}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition />
+                            <RowDefinition Height="4*" />
+                        </Grid.RowDefinitions>
+                        <StackPanel>
+                            <Label Margin="10,10,0,0" Content="请选择图片路径:" />
+                            <StackPanel Margin="20,0,0,0" Orientation="Horizontal">
+                                <TextBox
+                                    Width="200"
+                                    VerticalAlignment="Center"
+                                    d:Text="D:\手册\汇川"
+                                    Text="{Binding ImageDirectoryPath}" />
+                                <Button
+                                    Margin="1"
+                                    Command="{Binding OpenDirectoryCommand}"
+                                    Content="打开" />
+                            </StackPanel>
+                        </StackPanel>
+                        <GroupBox Grid.Row="1" Header="图片">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl x:Name="imageList1" ItemsSource="{Binding ImageList}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <RadioButton
+                                                MinWidth="60"
+                                                Margin="5"
+                                                Command="{Binding DataContext.SelectImageCommand, RelativeSource={RelativeSource FindAncestor, AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}"
+                                                Content="{Binding FileName}"
+                                                GroupName="RadioGroup1" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </GroupBox>
+                    </Grid>
+                    <Grid d:Visibility="Collapsed" Visibility="{Binding CurrentIndex, Converter={StaticResource Int2VisibilityConverter}, ConverterParameter=2}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition />
+                        </Grid.RowDefinitions>
+                        <WrapPanel>
+                            <Button
+                                Margin="10"
+                                Padding="5"
+                                Command="{Binding StartCalibCommand}"
+                                Content="开始标定"
+                                IsEnabled="{Binding IsBusy, Converter={StaticResource BooleanReversalConverter}}" />
+                        </WrapPanel>
+                        <GroupBox Grid.Row="1" Header="结果">
+                            <GroupBox.Resources>
+                                <Style BasedOn="{StaticResource TextBlockParam}" TargetType="TextBlock">
+                                    <Setter Property="Width" Value="100" />
+                                </Style>
+                                <Style BasedOn="{StaticResource TextBoxParam}" TargetType="TextBox">
+                                    <Setter Property="IsReadOnly" Value="True" />
+                                    <Setter Property="Width" Value="80" />
+                                </Style>
+                            </GroupBox.Resources>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel>
+                                    <Expander Header="标定状态">
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="状态" />
+                                                <TextBox d:Text="标定成功" Text="{Binding DoneResultStr}" />
+                                            </StackPanel>
+                                            <StackPanel Margin="0,1,0,0" Orientation="Horizontal">
+                                                <TextBlock Text="移动均方根误差" />
+                                                <TextBox d:Text="4.20176e-05" Text="{Binding TranslationalRootMeanSquareError, StringFormat={}{0:G6}}" />
+                                                <TextBlock Style="{StaticResource TextBlockUnit}" Text="mm" />
+                                            </StackPanel>
+                                            <StackPanel Margin="0,1,0,0" Orientation="Horizontal">
+                                                <TextBlock Text="旋转均方根误差" />
+                                                <TextBox d:Text="0.199944" Text="{Binding RotationalRootMeanSquareError, StringFormat={}{0:G6}}" />
+                                                <TextBlock Style="{StaticResource TextBlockUnit}" Text="°" />
+                                            </StackPanel>
+                                            <StackPanel Margin="0,1,0,0" Orientation="Horizontal">
+                                                <TextBlock Text="移动最大误差" />
+                                                <TextBox d:Text="6.19799e-05" Text="{Binding TranslationalMaximumError, StringFormat={}{0:G6}}" />
+                                                <TextBlock Style="{StaticResource TextBlockUnit}" Text="mm" />
+                                            </StackPanel>
+                                            <StackPanel Margin="0,1,0,0" Orientation="Horizontal">
+                                                <TextBlock Text="旋转最大误差" />
+                                                <TextBox d:Text="0.307231" Text="{Binding RotationalMaximumError, StringFormat={}{0:G6}}" />
+                                                <TextBlock Style="{StaticResource TextBlockUnit}" Text="°" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Expander>
+                                    <Expander Header="工具-相机位姿">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition />
+                                                <RowDefinition />
+                                                <RowDefinition />
+                                            </Grid.RowDefinitions>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition />
+                                                <ColumnDefinition />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Margin="1" Orientation="Horizontal">
+                                                <TextBlock Width="Auto" Text="X" />
+                                                <TextBox d:Text="19.3507" Text="{Binding DonePosX, StringFormat={}{0:G6}}" />
+                                                <TextBlock Style="{StaticResource TextBlockUnit}" Text="mm" />
+                                            </StackPanel>
+                                            <StackPanel
+                                                Grid.Row="1"
+                                                Margin="1"
+                                                Orientation="Horizontal">
+                                                <TextBlock Width="Auto" Text="Y" />
+                                                <TextBox d:Text="17.0026" Text="{Binding DonePosY, StringFormat={}{0:G6}}" />
+                                                <TextBlock Style="{StaticResource TextBlockUnit}" Text="mm" />
+                                            </StackPanel>
+                                            <StackPanel
+                                                Grid.Row="2"
+                                                Margin="1"
+                                                Orientation="Horizontal">
+                                                <TextBlock Width="Auto" Text="Z" />
+                                                <TextBox d:Text="324.965" Text="{Binding DonePosZ, StringFormat={}{0:G6}}" />
+                                                <TextBlock Style="{StaticResource TextBlockUnit}" Text="mm" />
+                                            </StackPanel>
+                                            <StackPanel
+                                                Grid.Column="1"
+                                                Margin="1"
+                                                Orientation="Horizontal">
+                                                <TextBlock Width="Auto" Text="X方向旋转" />
+                                                <TextBox d:Text="0.594137" Text="{Binding DonePosRoll, StringFormat={}{0:G6}}" />
+                                                <TextBlock Style="{StaticResource TextBlockUnit}" Text="°" />
+                                            </StackPanel>
+                                            <StackPanel
+                                                Grid.Row="1"
+                                                Grid.Column="1"
+                                                Margin="1"
+                                                Orientation="Horizontal">
+                                                <TextBlock Width="Auto" Text="Y方向旋转" />
+                                                <TextBox d:Text="1.00758" Text="{Binding DonePitch, StringFormat={}{0:G6}}" />
+                                                <TextBlock Style="{StaticResource TextBlockUnit}" Text="°" />
+                                            </StackPanel>
+                                            <StackPanel
+                                                Grid.Row="2"
+                                                Grid.Column="1"
+                                                Margin="1"
+                                                Orientation="Horizontal">
+                                                <TextBlock Width="Auto" Text="Z方向旋转" />
+                                                <TextBox d:Text="180.146" Text="{Binding DoneYaw, StringFormat={}{0:G6}}" />
+                                                <TextBlock Style="{StaticResource TextBlockUnit}" Text="°" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Expander>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </GroupBox>
+                    </Grid>
+                    <Grid d:Visibility="Visible" Visibility="{Binding CurrentIndex, Converter={StaticResource Int2VisibilityConverter}, ConverterParameter=3}">
+                        <WrapPanel>
+                            <Button
+                                Margin="10"
+                                Padding="5"
+                                Command="{Binding SaveParamToDiskCommand}"
+                                Content="保存数据到本地"
+                                IsEnabled="{Binding IsBusy, Converter={StaticResource BooleanReversalConverter}}" />
+                        </WrapPanel>
+                    </Grid>
+                    <Border
+                        Grid.Row="1"
+                        BorderBrush="Black"
+                        BorderThickness="0,1,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button
+                                Padding="5"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Command="{Binding NaviCommand}"
+                                CommandParameter="Back"
+                                Content="上一步">
+                                <Button.IsEnabled>
+                                    <MultiBinding Converter="{StaticResource BooleanAndConverter}">
+                                        <Binding Converter="{StaticResource BooleanReversalConverter}" Path="IsBusy" />
+                                        <Binding Converter="{StaticResource BooleanReversalConverter}" Path="IsDrawing" />
+                                    </MultiBinding>
+                                </Button.IsEnabled>
+                            </Button>
+                            <Button
+                                Grid.Column="1"
+                                Padding="5"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Command="{Binding NaviCommand}"
+                                CommandParameter="Next"
+                                Content="下一步">
+                                <Button.IsEnabled>
+                                    <MultiBinding Converter="{StaticResource BooleanAndConverter}">
+                                        <Binding Converter="{StaticResource BooleanReversalConverter}" Path="IsBusy" />
+                                        <Binding Converter="{StaticResource BooleanReversalConverter}" Path="IsDrawing" />
+                                    </MultiBinding>
+                                </Button.IsEnabled>
+                            </Button>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </GroupBox>
+        </Grid>
+    </Grid>
+</UserControl>
