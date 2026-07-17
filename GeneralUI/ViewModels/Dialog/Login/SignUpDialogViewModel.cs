@@ -53,7 +53,7 @@ namespace GeneralUI.ViewModels.Dialog.Login
         #endregion
         #region 方法绑定
         private DelegateCommand<object> _command;
-        public DelegateCommand<object> Command => _command ??= new DelegateCommand<object>((param) =>
+        public DelegateCommand<object> Command => _command ??= new DelegateCommand<object>(async (param) =>
         {
             switch (param.ToString())
             {

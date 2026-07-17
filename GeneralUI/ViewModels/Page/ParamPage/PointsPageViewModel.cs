@@ -1650,6 +1650,10 @@ namespace GeneralUI.ViewModels.Page.ParamPage
             {
                 RightCameraCalib = _param.Value;
             }
+            {
+                var loginstate = _authnAndAuthzService.GetLoginState();
+                CurRole = loginstate.Role;
+            }
             LoadLwPolyList();
             LoadParamFromDB();
         }

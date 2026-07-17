@@ -23,6 +23,10 @@ namespace GeneralUI.Model
         /// </summary>
         public HandEnum Hand { get; set; }
         /// <summary>
+        /// 站号
+        /// </summary>
+        public double Station { get; set; }
+        /// <summary>
         /// Y轴绝对值
         /// </summary>
         public double AbsY { get; set; }

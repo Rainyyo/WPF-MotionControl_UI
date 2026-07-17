@@ -175,7 +175,7 @@ namespace GeneralUI.ViewModels.Page.Home
                     isCameraCalibDialogShow = true;
                     DialogParameters param = new DialogParameters();
                     param.Add("PointId", int.Parse(obj.ToString()));
-                    _dialogService.Show("CameraVisionDialog", param, arg =>
+                    dialogService.Show("CameraVisionDialog", param, arg =>
                     {
                         isCameraCalibDialogShow = false;
                     });

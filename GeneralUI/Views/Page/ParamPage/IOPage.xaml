@@ -404,7 +404,7 @@
                                 Width="80"
                                 VerticalAlignment="Center"
                                 Style="{StaticResource ParamNameTextBlockStyle}"
-                                Text="相机2照触发" />
+                                Text="相机2拍照触发" />
                             <Button Command="{Binding RightGrabTriggerCommand}" Content="Set" />
                         </StackPanel>
                     </StackPanel>

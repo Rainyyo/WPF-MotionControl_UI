@@ -9,11 +9,10 @@
     xmlns:sysclass="clr-namespace:GeneralMotionControlProject.WPF;assembly=GeneralMotionControlProject.WPF"
     Title="GeneralUI"
     Width="1080"
-    Height="730"
+    Height="830"
     prism:ViewModelLocator.AutoWireViewModel="True"
     AllowsTransparency="True"
     WindowStyle="None">
-
     <Window.Resources>
         <ObjectDataProvider
             x:Key="roleEnumValues"
@@ -24,7 +23,6 @@
             </ObjectDataProvider.MethodParameters>
         </ObjectDataProvider>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
-
         <!--  统一的窗口控制按钮样式  -->
         <Style x:Key="WindowControlButton" TargetType="Button">
             <Setter Property="Width" Value="46" />
@@ -123,9 +121,9 @@
         </Style>
     </Window.Resources>
     <i:Interaction.Triggers>
-        <i:EventTrigger EventName="Loaded">
+        <!--<i:EventTrigger EventName="Loaded">
             <i:InvokeCommandAction Command="{Binding AppLoadedEventCommand}" />
-        </i:EventTrigger>
+        </i:EventTrigger>-->
         <i:EventTrigger EventName="Closed">
             <i:InvokeCommandAction Command="{Binding AppClosedEventCommand}" />
         </i:EventTrigger>

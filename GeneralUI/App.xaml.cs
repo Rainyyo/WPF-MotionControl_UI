@@ -1,7 +1,9 @@
 using GeneralMotionControlProject.Common.Services;
+using GeneralMotionControlProject.Vision.Services;
 using GeneralMotionControlProject.WPF.Services;
 using GeneralUI.Data.MainDb;
 using GeneralUI.Data.MDb;
+using GeneralUI.Model;
 using GeneralUI.Service;
 using GeneralUI.ViewModels.Dialog;
 using GeneralUI.ViewModels.Dialog.Login;
@@ -70,12 +72,15 @@ namespace GeneralUI
             containerRegistry.RegisterSingleton<IHIKCameraService, HIKCameraService>("LeftCamera");
             containerRegistry.RegisterSingleton<IHIKCameraService, HIKCameraService>("RightCamera");
 
+            containerRegistry.RegisterSingleton<IDrawROI, DrawROI>("DrawROI_Dialog");
+
             containerRegistry.Register<IDialogHostService, DialogHostService>();
             containerRegistry.Register<IAuthnAndAuthzService, AuthnAndAuthzService>();
             containerRegistry.Register<IPropertisSettingsProvider, PropertisSettingsProvider>();
             containerRegistry.RegisterDialog<AddNewPartNumView, AddNewPartNumViewModel>();
             containerRegistry.RegisterDialog<LoginDialog, LoginDialogViewModel>();
             containerRegistry.RegisterDialog<SignUpDialog, SignUpDialogViewModel>();
+            containerRegistry.RegisterDialog<CameraVisionDialog,CameraVisionDialogViewModel>();
 
             containerRegistry.RegisterForNavigation<HomePage, HomePageViewModel>();
             containerRegistry.RegisterForNavigation<AxisJogPage, AxisJogPageViewModel>();

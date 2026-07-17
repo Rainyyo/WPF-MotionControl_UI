@@ -17,6 +17,7 @@
     <Content Include="游戏机_256x256.ico" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="CsvHelper" Version="33.1.0" />
     <PackageReference Include="HandyControl" Version="3.5.1" />
     <PackageReference Include="netDxf.netstandard" Version="2.4.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />

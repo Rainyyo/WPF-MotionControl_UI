@@ -35,7 +35,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
+using System.Xml.Linq;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 using MessageBox = HandyControl.Controls.MessageBox;
 
 namespace GeneralUI.ViewModels
@@ -161,6 +163,15 @@ namespace GeneralUI.ViewModels
                         try
                         {
                             {
+                                int pls = servoModbus.ReadInovance(1);
+                                var _leftDelta = JsonConvert.DeserializeObject<MPoint>(LeftDelta.ToString());
+                                GTSCard.AxisPosSet(axisCardService.A2, pls * axisCardService.A2.Equiv - HandParam2.AbsY + _leftDelta.Y);
+                                GTSCard.AxisEncSet(axisCardService.A2, pls * axisCardService.A2.Equiv - HandParam2.AbsY + _leftDelta.Y);
+
+                                GTSCard.AxisSynchAxisPos(axisCardService.A2);
+                                GTSCard.SetSoftLimit(axisCardService.A2);
+                            }
+                            {
                                 int pls = servoModbus.ReadInovance(2);
                                 var _rightDelta = JsonConvert.DeserializeObject<MPoint>(RightDelta.ToString());
                                 GTSCard.AxisPosSet(axisCardService.A6, pls * axisCardService.A6.Equiv - HandParam1.AbsY + _rightDelta.Y);
@@ -171,21 +182,12 @@ namespace GeneralUI.ViewModels
                                 GTSCard.SetSoftLimit(axisCardService.A6);
 
                             }
-                            {
-                                int pls = servoModbus.ReadInovance(1);
-                                var _leftDelta = JsonConvert.DeserializeObject<MPoint>(LeftDelta.ToString());
-                                GTSCard.AxisPosSet(axisCardService.A2, pls * axisCardService.A2.Equiv - HandParam2.AbsY + _leftDelta.Y);
-                                GTSCard.AxisEncSet(axisCardService.A2, pls * axisCardService.A2.Equiv - HandParam2.AbsY + _leftDelta.Y);
-
-                                GTSCard.AxisSynchAxisPos(axisCardService.A2);
-                                GTSCard.SetSoftLimit(axisCardService.A2);
-                            }
                         }
                         catch (Exception ex)
                         {
                             r = false;
                             aggregator.SendMessage("ErrorLock;绝对值伺服读取出错", "Run");
-                            aggregator.SendMessage("绝对值伺服读取出错", "Print");                         
+                            aggregator.SendMessage("绝对值伺服读取出错", "Print");
                             logger.Error(ex);
                         }
                         AxisState = r;
@@ -199,33 +201,49 @@ namespace GeneralUI.ViewModels
             }
             Task.Run(() =>
             {
-                var r = PLCState = pLC.Connect(PlcIp);
-                if (r)
+                try
                 {
-                    System.Threading.Thread.Sleep(100);
+                    var r = PLCState = pLC.Connect(PlcIp);
+                    if (r)
+                    {
+                        System.Threading.Thread.Sleep(100);
+                    }
+                    aggregator.SendMessage($"PLC连接:{(r ? "成功" : "失败")}", "Print");
+                    if (!r)
+                    {
+                        logger.Error("PLC连接失败");
+                    }
                 }
-                aggregator.SendMessage($"PLC连接:{(r ? "成功" : "失败")}", "Print");
-                if (!r)
+                catch (Exception ex)
                 {
-                    logger.Error("PLC连接失败");
+                    logger.Error("PLC连接失败"+ ex);
                 }
             });
             Task.Run(() =>
             {
-                var r = leftCamera.OpenCamera(HandParam1.CameraIP);
-                LeftCameraState = r;
-                if (!r)
+                try
                 {
-                    logger.Error("左相机连接失败");
+
+                    var r = leftCamera.OpenCamera(HandParam1.CameraIP);
+                    LeftCameraState = r;
+                    if (!r)
+                    {
+                        logger.Error("左相机连接失败");
+                    }
+                    aggregator.SendMessage($"左相机连接:{(r ? "成功" : "失败")}", "Print");
+                    r = rightCamera.OpenCamera(HandParam2.CameraIP);
+                    RightCameraState = r;
+                    if (!r)
+                    {
+                        logger.Error("右相机连接失败");
+                    }
+                    aggregator.SendMessage($"右相机连接:{(r ? "成功" : "失败")}", "Print");
                 }
-                aggregator.SendMessage($"左相机连接:{(r ? "成功" : "失败")}", "Print");
-                r = rightCamera.OpenCamera(HandParam2.CameraIP);
-                RightCameraState = r;
-                if (!r)
+                catch (Exception ex)
                 {
-                    logger.Error("右相机连接失败");
+                    logger.Error("相机连接失败"+ex);
+                    throw;
                 }
-                aggregator.SendMessage($"右相机连接:{(r ? "成功" : "失败")}", "Print");
             });
             {
                 //读PLC
@@ -238,7 +256,7 @@ namespace GeneralUI.ViewModels
                 Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
                   {
                       regionManager.RequestNavigate("ContentRegion", "HomePage");
-                      regionManager.RequestNavigate("SidebarRegion", "AxisJogPage"); 
+                      regionManager.RequestNavigate("SidebarRegion", "AxisJogPage");
                       //regionManager.RequestNavigate("ContentRegion", "MESPage");
                   }), System.Windows.Threading.DispatcherPriority.ContextIdle);
             }
@@ -248,6 +266,13 @@ namespace GeneralUI.ViewModels
         public DelegateCommand AppClosedEventCommand => _AppClosedEventCommand ??= new DelegateCommand(() =>
         {
             // TODO: 实现命令逻辑
+            LoginState loginState = new LoginState()
+            {
+                LoginMoment = DateTime.Now,
+                IsAcitve = false,
+            };
+            _authnAndAuthzService.SetLoginState(loginState);
+            logger.Info("软件关闭");
 
         });
         // 侧边栏切换命令
@@ -458,7 +483,7 @@ namespace GeneralUI.ViewModels
         private void LoadGlobalParams()
         {
             try
-            {
+            {              
                 // 1. 确保数据库存在
                 maindb.Database.EnsureCreated();//不存在数据库和表自动进行创建
 
@@ -576,7 +601,7 @@ namespace GeneralUI.ViewModels
                     });
                 }
 
-                _mParam = maindb.GlobalParams.FirstOrDefault(m => m.Name == "CameraCalib");
+                _mParam = maindb.GlobalParams.FirstOrDefault(m => m.Name.Contains("CameraCalib") );
                 if (_mParam == null)
                 {
                     var CameraCalib = new MPoint
@@ -588,67 +613,67 @@ namespace GeneralUI.ViewModels
                     string jsonValue = JsonConvert.SerializeObject(CameraCalib);
                     maindb.GlobalParams.Add(new GlobalParams
                     {
-                        Name = "CameraCalib1",
+                    Name = "CameraCalib1",
                         Value = jsonValue,
                         Type = "",
                         Remark = "CameraCalib1"
                     });
-                    maindb.GlobalParams.Add(new GlobalParams
-                    {
-                        Name = "CameraCalib2",
-                        Value = jsonValue,
-                        Type = "",
-                        Remark = "CameraCalib2"
-                    });
-                }
+                maindb.GlobalParams.Add(new GlobalParams
+                {
+                    Name = "CameraCalib2",
+                    Value = jsonValue,
+                    Type = "",
+                    Remark = "CameraCalib2"
+                });
+            }
                 _mParam = maindb.GlobalParams.FirstOrDefault(m => m.Name.Contains("Border"));
-                if (_mParam == null)
+            if (_mParam == null)
+            {
+                var BorderSize = 0.0;
+                maindb.GlobalParams.Add(new GlobalParams
                 {
-                    var BorderSize = 0.0;
-                    maindb.GlobalParams.Add(new GlobalParams
-                    {
-                        Name = "BorderWidth",
-                        Value = BorderSize.ToString(),
-                        Type = "",
-                        Remark = "大板长"
-                    });
-                    maindb.GlobalParams.Add(new GlobalParams
-                    {
-                        Name = "BorderHeight",
-                        Value = BorderSize.ToString(),
-                        Type = "",
-                        Remark = "大板长"
-                    });
-                }
-                _mParam = maindb.GlobalParams.FirstOrDefault(m => m.Name.Contains("Mrark"));
-                if (_mParam == null)
+                    Name = "BorderWidth",
+                    Value = BorderSize.ToString(),
+                    Type = "",
+                    Remark = "大板长"
+                });
+                maindb.GlobalParams.Add(new GlobalParams
                 {
-                    var Mrak = new MPoint
-                    {
-                        X = 0,
-                        Y = 0.0,
-                        Z = 0
-                    };
-                    string jsonValue = JsonConvert.SerializeObject(Mrak);
-                    maindb.GlobalParams.Add(new GlobalParams
-                    {
-                        Name = "Mark1",
-                        Value = jsonValue,
-                        Type = "",
-                        Remark = "Mark1"
-                    });
-                    maindb.GlobalParams.Add(new GlobalParams
-                    {
-                        Name = "Mark2",
-                        Value = jsonValue,
-                        Type = "",
-                        Remark = "Mrak2"
-                    });
-                }
-                _mParam = maindb.GlobalParams.FirstOrDefault(m => m.Name.Contains("Delta"));
-                if (_mParam == null)
+                    Name = "BorderHeight",
+                    Value = BorderSize.ToString(),
+                    Type = "",
+                    Remark = "大板长"
+                });
+            }
+            _mParam = maindb.GlobalParams.FirstOrDefault(m => m.Name.Contains("Mark"));
+            if (_mParam == null)
+            {
+                var Mrak = new MPoint
                 {
-                    var Delta = new MPoint
+                    X = 0,
+                    Y = 0.0,
+                    Z = 0
+                };
+                string jsonValue = JsonConvert.SerializeObject(Mrak);
+                maindb.GlobalParams.Add(new GlobalParams
+                {
+                    Name = "Mark1",
+                    Value = jsonValue,
+                    Type = "",
+                    Remark = "Mark1"
+                });
+                maindb.GlobalParams.Add(new GlobalParams
+                {
+                    Name = "Mark2",
+                    Value = jsonValue,
+                    Type = "",
+                    Remark = "Mrak2"
+                });
+            }
+            _mParam = maindb.GlobalParams.FirstOrDefault(m => m.Name.Contains("Delta"));
+            if (_mParam == null)
+            {
+                var Delta = new MPoint
                     {
                         X = 0,
                         Y = 0.0,
@@ -673,7 +698,11 @@ namespace GeneralUI.ViewModels
                 if (maindb.ChangeTracker.HasChanges())
                 {
                     maindb.SaveChanges();
-                }
+                    if (MessageBox.Show("初始化完成，程序即将关闭", "关闭", MessageBoxButton.OK, MessageBoxImage.Information) == MessageBoxResult.Yes)
+                    {
+                        AppClosedEventCommand.Execute();
+                    }
+                }             
             }
             catch (Exception ex)
             {
@@ -708,8 +737,8 @@ namespace GeneralUI.ViewModels
                     throw;
                 }
             }
-        }
-
+        }    
+       
         private void UpdateAuthState()
         {
             var loginstate = _authnAndAuthzService.GetLoginState();
