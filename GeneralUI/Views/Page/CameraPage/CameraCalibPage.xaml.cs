@@ -1,4 +1,6 @@
-﻿using System;
+﻿using GeneralMotionControlProject.Vision.Services;
+using Prism.Ioc;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -20,9 +22,11 @@ namespace GeneralUI.Views.Page.CameraPage
     /// </summary>
     public partial class CameraCalibPage : UserControl
     {
-        public CameraCalibPage()
+        public CameraCalibPage(IContainerProvider containerProvider)
         {
             InitializeComponent();
+            var _drawROI = containerProvider.Resolve<IDrawROI>("DrawROI_Region2");
+            _drawROI.ImageViewer1 = CameraImageViewer;
         }
     }
 }

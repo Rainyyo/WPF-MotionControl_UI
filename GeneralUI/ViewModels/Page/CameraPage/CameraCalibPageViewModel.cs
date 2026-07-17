@@ -267,7 +267,7 @@ namespace GeneralUI.ViewModels.Page.CameraPage
                                     var _param = mainDb.GlobalParams.FirstOrDefault(m => m.Name == "CalibOffsetPixel1");
                                     if (_param != null)
                                     {
-                                        _param.Value = JsonConvert.SerializeObject(op);
+                                        CalibOffsetPixel1= _param.Value = JsonConvert.SerializeObject(op);
                                     }
                                    
                                     break;
@@ -275,7 +275,7 @@ namespace GeneralUI.ViewModels.Page.CameraPage
                                      _param = mainDb.GlobalParams.FirstOrDefault(m => m.Name == "CalibOffsetPixel2");
                                     if (_param != null)
                                     {
-                                        _param.Value = JsonConvert.SerializeObject(op);
+                                      CalibOffsetPixel2 = _param.Value = JsonConvert.SerializeObject(op);
                                     }                                   
                                     break;
                                 default:
@@ -284,7 +284,7 @@ namespace GeneralUI.ViewModels.Page.CameraPage
                             if (mainDb.ChangeTracker.HasChanges())
                             {
                                 mainDb.SaveChanges();
-                                MessageBox.Show($"手{handIndex}模板参数保存", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                                MessageBox.Show($"手{handIndex}中心参数保存", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
                             }
                         }
                     }
@@ -718,6 +718,7 @@ namespace GeneralUI.ViewModels.Page.CameraPage
             }
             isClosing = false;
             IsDrawing = false;
+            LoadGlobalParams();
         }
         #endregion
         #region 构造函数

@@ -292,7 +292,6 @@ namespace GeneralUI.ViewModels
                     regionManager.RequestNavigate("ContentRegion", "HomePage");
                     break;
                 case "参数":
-                    // TODO: 切换到参数配置Region  
                     regionManager.RequestNavigate("ContentRegion", "ParamPage");
                     break;
                 case "料号":

@@ -1,5 +1,7 @@
 using GeneralMotionControlProject.Common.Services;
 using GeneralMotionControlProject.Vision.Data;
+using GeneralMotionControlProject.Vision.Models;
+using GeneralMotionControlProject.Vision.Services;
 using GeneralMotionControlProject.WPF.Services;
 using GeneralUI.Data.MainDb;
 using GeneralUI.Data.MDb;
@@ -71,8 +73,7 @@ namespace GeneralUI
             containerRegistry.Register<MDbContext>();
 
 
-
-
+            containerRegistry.RegisterSingleton<IDrawROI, DrawROI>("DrawROI_Region2");
 
             containerRegistry.RegisterSingleton<IPLCService, PLCService>("PLC");
             containerRegistry.RegisterSingleton<IServoModbusService, ServoModbusService>("ServoModbus");
@@ -99,8 +100,6 @@ namespace GeneralUI
 
             containerRegistry.RegisterForNavigation<ACameraPage, ACameraPageViewModel>();
             containerRegistry.RegisterForNavigation<CameraCalibPage, CameraCalibPageViewModel>();
-
-
 
             containerRegistry.RegisterForNavigation<HandView1, HandView1ViewModel>();
             containerRegistry.RegisterForNavigation<HandView2, HandView2ViewModel>();

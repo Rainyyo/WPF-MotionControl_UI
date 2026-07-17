@@ -53,9 +53,7 @@
             <TabItem Width="80" Header="点位路径">
                 <ContentControl prism:RegionManager.RegionName="WorkMapRegion" />
             </TabItem>
-            <TabItem Width="80" Header="视觉窗口">
-                <ContentControl prism:RegionManager.RegionName="CameraCalibPageRegion" />
-            </TabItem>
+           
         </TabControl>
     </Grid>
 </UserControl>

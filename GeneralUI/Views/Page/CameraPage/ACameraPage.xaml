@@ -23,9 +23,9 @@
                 </Grid>
             </TabItem>
             <TabItem Width="80" Header="视觉编程">
-                <ContentControl prism:RegionManager.RegionName="CameraCalibPageRegion" />
+                <ContentControl prism:RegionManager.RegionName="VisionProgramsRegion" />
             </TabItem>
-                     
+
         </TabControl>
     </Grid>
 </UserControl>
