@@ -13,17 +13,12 @@
     d:DesignWidth="800"
     mc:Ignorable="d">
     <Grid Background="#F8FAFC">
-        <TabControl prism:RegionManager.RegionManager="{Binding RegionManager}" TabStripPlacement="Bottom">
-            <TabItem
-                Width="80"
-                Header="相机标定"
-                Visibility="{Binding CurRole, Converter={StaticResource Role2VisibilityConverter}, ConverterParameter={x:Static sysclass:Role.Admin}}">
-                <Grid>
-                    <ContentControl prism:RegionManager.RegionName="CameraCalibPageRegion" />
-                </Grid>
-            </TabItem>
-            <TabItem Width="80" Header="视觉编程">
+        <TabControl TabStripPlacement="Bottom">
+            <TabItem Width="80" Header="视觉算法">
                 <ContentControl prism:RegionManager.RegionName="VisionProgramsRegion" />
+            </TabItem>
+            <TabItem Width="80" Header="相机标定">
+                <ContentControl prism:RegionManager.RegionName="CameraCalibPageRegion" Visibility="{Binding CurRole, Converter={StaticResource Role2VisibilityConverter}, ConverterParameter={x:Static sysclass:Role.Admin}}" />
             </TabItem>
 
         </TabControl>

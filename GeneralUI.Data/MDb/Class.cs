@@ -3,9 +3,12 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Data;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Linq;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace GeneralUI.Data.MDb
 {
@@ -18,6 +21,18 @@ namespace GeneralUI.Data.MDb
         public string Value { get; set; }//参数内容
         public int Hand { get; set; }//参数手别
     }
+    /*
+     CREATE TABLE Params(
+         Id INTEGER NOT NULL
+                       CONSTRAINT PK_MParams PRIMARY KEY AUTOINCREMENT,
+         Name TEXT    NOT NULL,
+         Value TEXT    NOT NULL,
+         Hand INTEGER NOT NULL
+                       DEFAULT 0,
+         Type TEXT    NOT NULL
+                       DEFAULT ''
+     )
+    */
     public class VisionScript
     {
         public int Id { get; set; }

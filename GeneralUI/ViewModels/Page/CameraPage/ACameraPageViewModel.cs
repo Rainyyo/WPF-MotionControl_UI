@@ -1,6 +1,7 @@
 ﻿using GeneralMotionControlProject.WPF;
 using GeneralMotionControlProject.WPF.Services;
 using GeneralUI.Views.Page.CameraPage;
+using Prism.Commands;
 using Prism.Ioc;
 using Prism.Regions;
 using System;
@@ -23,6 +24,23 @@ namespace GeneralUI.ViewModels.Page.CameraPage
             get { return curRole; }
             set { SetProperty(ref curRole, value); }
         }
+        //private DelegateCommand<object> _command;
+        //public DelegateCommand<object> Command => _command ??= new DelegateCommand<object>((param) =>
+        //{
+        //    switch (param.ToString())
+        //    {
+        //        case "0":
+        //            _regionManager.Regions["VisionSubRegion"].RequestNavigate("VisionProgramPage");
+        //            break;
+        //        case "1":
+        //            _regionManager.Regions["VisionSubRegion"].RequestNavigate("CameraCalibPage");
+        //            break;
+        //        default:
+        //            // TODO: 默认处理
+        //            break;
+        //    }
+
+        //});
         #region 导航
         public override void OnNavigatedFrom(NavigationContext navigationContext)
         {
@@ -33,14 +51,13 @@ namespace GeneralUI.ViewModels.Page.CameraPage
         {
             //进入
             var loginstate = _authnAndAuthzService.GetLoginState();
-            CurRole = loginstate.Role;
-            //regionManager?.Regions["CameraCalibPageRegion"].RequestNavigate("VisionProgramPage");
-            //regionManager.RequestNavigate("CameraCalibPageRegion", "CameraCalibPage");
+            CurRole = loginstate.Role;           
             // 🔥 关键：延迟执行，确保 Region 已经创建
             Application.Current.Dispatcher.BeginInvoke(new Action(() =>
             {
-                _regionManager.Regions["CameraCalibPageRegion"].RequestNavigate("CameraCalibPage");
+                //_regionManager.Regions["VisionSubRegion"].RequestNavigate("VisionProgramPage");
                 _regionManager.Regions["VisionProgramsRegion"].RequestNavigate("VisionProgramPage");
+                _regionManager.Regions["CameraCalibPageRegion"].RequestNavigate("CameraCalibPage");
             }), System.Windows.Threading.DispatcherPriority.Loaded);
         }
         #endregion
@@ -48,48 +65,6 @@ namespace GeneralUI.ViewModels.Page.CameraPage
         {
             _authnAndAuthzService = containerProvider.Resolve<IAuthnAndAuthzService>();
             _regionManager = regionManager;
-        }
-        private void NavigateToCameraCalibPage()
-        {
-            try
-            {
-                // 检查 Region 是否存在
-                if (_regionManager.Regions.ContainsRegionWithName("CameraCalibPageRegion"))
-                {
-                    _regionManager.RequestNavigate("CameraCalibPageRegion", "CameraCalibPage");
-                }
-                else
-                {
-                    // Region 还不存在，监听添加事件
-                    _regionManager.Regions.CollectionChanged += (s, e) =>
-                    {
-                        if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Add)
-                        {
-                            foreach (IRegion region in e.NewItems)
-                            {
-                                if (region.Name == "CameraCalibPageRegion")
-                                {
-                                    _regionManager.RequestNavigate("CameraCalibPageRegion", "CameraCalibPage");
-                                    break;
-                                }
-                            }
-                        }
-                    };
-
-                    // 或者重试一次
-                    Application.Current.Dispatcher.BeginInvoke(new Action(() =>
-                    {
-                        if (_regionManager.Regions.ContainsRegionWithName("CameraCalibPageRegion"))
-                        {
-                            _regionManager.RequestNavigate("CameraCalibPageRegion", "VisionProgramPage");
-                        }
-                    }), System.Windows.Threading.DispatcherPriority.Render);
-                }
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"导航失败: {ex.Message}");
-            }
         }
     }
 }

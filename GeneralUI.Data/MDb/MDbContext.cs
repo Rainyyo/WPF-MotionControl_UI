@@ -19,7 +19,9 @@ namespace GeneralUI.Data.MDb
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder.UseSqlite($"Data Source={System.IO.Path.Join(System.AppDomain.CurrentDomain.BaseDirectory, propertisSettingsProvider.GetPartnumSettingValue(), propertisSettingsProvider.GetBoardIndexSettingValue().ToString(), "point.db")}");
+           var _path= Path.Combine(System.AppDomain.CurrentDomain.BaseDirectory, propertisSettingsProvider.GetPartnumSettingValue(), propertisSettingsProvider.GetBoardIndexSettingValue().ToString(), "point.db");
+            //optionsBuilder.UseSqlite($"Data Source={System.IO.Path.Join(System.AppDomain.CurrentDomain.BaseDirectory, propertisSettingsProvider.GetPartnumSettingValue(), propertisSettingsProvider.GetBoardIndexSettingValue().ToString(), "point.db")}");
+            optionsBuilder.UseSqlite($"Data Source={_path}");
         }
         public DbSet<Param> Params { get; set; }
         public DbSet<XYZPoint> XYZPoints { get; set; }

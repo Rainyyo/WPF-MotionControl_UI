@@ -6,8 +6,10 @@ using GeneralMotionControlProject.WPF.Extensions;
 using GeneralUI.Data.MainDb;
 using GeneralUI.Data.MDb;
 using GeneralUI.Model;
+using GeneralUI.Model.Display;
 using GeneralUI.Service;
 using HalconDotNet;
+using HandyControl.Tools.Extension;
 using Newtonsoft.Json;
 using NLog;
 using Prism.Commands;
@@ -36,6 +38,7 @@ namespace GeneralUI.ViewModels.Page.CameraPage
         private readonly IDrawROI drawROI;
         private CancellationTokenSource source0, source1;
         private Logger logger = LogManager.GetLogger("logmodel1");
+        private AxisParm axisX, axisY;
         private double mxYJogSpeed = 0;
         private int handIndex = 0; private string handDir = string.Empty;
         private bool isClosing = false;
@@ -113,6 +116,12 @@ namespace GeneralUI.ViewModels.Page.CameraPage
             get { return isDrawing; }
             set { SetProperty(ref isDrawing, value); }
         }
+        private ObservableCollection<AxisNormalPointDisp> normalPointList1;
+        public ObservableCollection<AxisNormalPointDisp> NormalPointList1
+        {
+            get { return normalPointList1; }
+            set { SetProperty(ref normalPointList1, value); }
+        }
         #endregion
         #region 命令
         private DelegateCommand _SelectionChangedCommand;
@@ -123,12 +132,16 @@ namespace GeneralUI.ViewModels.Page.CameraPage
                 case 0:
                     {
                         handDir = "Left";
+                        axisX = axisCardService.A1;
+                        axisY = axisCardService.A2;
                         handIndex = (int)CurHand;
                     }
                     break;
                 case 1:
                     {
                         handDir = "Right";
+                        axisX = axisCardService.A5;
+                        axisY = axisCardService.A6;
                         handIndex = (int)CurHand;
                     }
                     break;
@@ -136,10 +149,102 @@ namespace GeneralUI.ViewModels.Page.CameraPage
                     break;
             }
             IsBusy = false;
-
+            LoadParamFromDB();
+            LoadGlobalParams();
             MessageBox.Show($"已切换为{CurHand.GetEnumDescription()}", "关闭", MessageBoxButton.OK, MessageBoxImage.Information);
 
         });
+
+        private DelegateCommand<object> _teachNormalPointCommand;
+        public DelegateCommand<object> CommaTeachNormalPointCommandnd => _teachNormalPointCommand ??= new DelegateCommand<object>((param) =>
+        {
+            if (param is AxisNormalPointDisp point)
+            {
+                using var mainDb = containerProvider.Resolve<MainDbContext>();
+                if (MessageBox.Show($"确认示教\"{point.Name}\"吗？", "确认", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.OK)
+                {
+                    switch (point.Name)
+                    {
+                        case "相机标定点-拍照":
+                            {
+                                switch (handIndex)
+                                {
+                                    case 0:
+                                        {
+                                            var _cameraCalib = JsonConvert.DeserializeObject<MPoint>(CameraCalib1);
+                                            point.X = _cameraCalib.X = Math.Round(GTSCard.GetEnc(axisX), 3);
+                                            point.Y = _cameraCalib.Y = Math.Round(GTSCard.GetEnc(axisY), 3);
+                                            var _param = mainDb.GlobalParams.FirstOrDefault(m => m.Name == "CameraCalib1");
+                                            if (_param!=null)
+                                            {
+                                                CameraCalib1= _param.Value = JsonConvert.SerializeObject(_cameraCalib);
+                                            } 
+
+                                        }
+                                        break;
+                                    case 1:
+                                        {
+                                            var _cameraCalib = JsonConvert.DeserializeObject<MPoint>(CameraCalib2);
+                                            point.X = _cameraCalib.X = Math.Round(GTSCard.GetEnc(axisX), 3);
+                                            point.Y = _cameraCalib.Y = Math.Round(GTSCard.GetEnc(axisY), 3);
+                                            var _param = mainDb.GlobalParams.FirstOrDefault(m => m.Name == "CameraCalib2");
+                                            if (_param != null)
+                                            {
+                                                CameraCalib1 = _param.Value = JsonConvert.SerializeObject(_cameraCalib);
+                                            }
+                                        }
+                                        break;
+                                    default:
+                                        break;
+                                }
+                            }
+                            break;
+                        case "相机标定点-焊接":
+                            {
+                                switch (handIndex)
+                                {
+                                    case 0:
+                                        {
+                                            var _cameraCalibLazer = JsonConvert.DeserializeObject<MPoint>(CameraCalibLazer1);
+                                            point.X = _cameraCalibLazer.X = Math.Round(GTSCard.GetEnc(axisX), 3);
+                                            point.Y = _cameraCalibLazer.Y = Math.Round(GTSCard.GetEnc(axisY), 3);
+                                            var _param = mainDb.GlobalParams.FirstOrDefault(m => m.Name == "CameraCalibLazer1");
+                                            if (_param != null)
+                                            {
+                                                CameraCalib1 = _param.Value = JsonConvert.SerializeObject(_cameraCalibLazer);
+                                            }
+                                        }
+                                        break;
+                                    case 1:
+                                        {
+                                            var _cameraCalibLazer = JsonConvert.DeserializeObject<MPoint>(CameraCalibLazer2);
+                                            point.X = _cameraCalibLazer.X = Math.Round(GTSCard.GetEnc(axisX), 3);
+                                            point.Y = _cameraCalibLazer.Y = Math.Round(GTSCard.GetEnc(axisY), 3);
+                                            var _param = mainDb.GlobalParams.FirstOrDefault(m => m.Name == "CameraCalibLazer2");
+                                            if (_param != null)
+                                            {
+                                                CameraCalib1 = _param.Value = JsonConvert.SerializeObject(_cameraCalibLazer);
+                                            }
+                                        }
+                                        break;
+                                    default:
+                                        break;
+                                }
+                            }
+                            break;
+                        default:
+                            break;
+                    }
+                    if (mainDb.ChangeTracker.HasChanges())
+                    {
+                        mainDb.SaveChanges();
+                    }
+                }
+            }
+
+        });
+
+
 
         private DelegateCommand<object> cameraOperateCommand;
         public DelegateCommand<object> CameraOperateCommand =>
@@ -267,16 +372,16 @@ namespace GeneralUI.ViewModels.Page.CameraPage
                                     var _param = mainDb.GlobalParams.FirstOrDefault(m => m.Name == "CalibOffsetPixel1");
                                     if (_param != null)
                                     {
-                                        CalibOffsetPixel1= _param.Value = JsonConvert.SerializeObject(op);
+                                        CalibOffsetPixel1 = _param.Value = JsonConvert.SerializeObject(op);
                                     }
-                                   
+
                                     break;
                                 case 1:
-                                     _param = mainDb.GlobalParams.FirstOrDefault(m => m.Name == "CalibOffsetPixel2");
+                                    _param = mainDb.GlobalParams.FirstOrDefault(m => m.Name == "CalibOffsetPixel2");
                                     if (_param != null)
                                     {
-                                      CalibOffsetPixel2 = _param.Value = JsonConvert.SerializeObject(op);
-                                    }                                   
+                                        CalibOffsetPixel2 = _param.Value = JsonConvert.SerializeObject(op);
+                                    }
                                     break;
                                 default:
                                     break;
@@ -346,7 +451,7 @@ namespace GeneralUI.ViewModels.Page.CameraPage
                         CameraAppendHMessage0 = null;
                         CameraAppendHMessage0 = new HMsgEntry($"坐标:{Row.D:F1},{Column.D:F1},{Angle.TupleDeg().D:F1}° 分数:{Score.D:F1}", 100, 100);
 
-                        OffsetPixel1 op = JsonConvert.DeserializeObject<OffsetPixel1>(handIndex == 0 ? CalibOffsetPixel1 :CalibOffsetPixel2);
+                        OffsetPixel1 op = JsonConvert.DeserializeObject<OffsetPixel1>(handIndex == 0 ? CalibOffsetPixel1 : CalibOffsetPixel2);
                         double _offsetRow = 0, _offsetColumn = 0;
                         if (op != null)
                         {
@@ -410,7 +515,7 @@ namespace GeneralUI.ViewModels.Page.CameraPage
                             HOperatorSet.WriteContourXldDxf(ModelContours, System.IO.Path.Combine(dirPath, "CalibShapeModelContours.dxf"));
 
 
-                            OffsetPixel1 op = JsonConvert.DeserializeObject<OffsetPixel1>(handIndex == 0 ? CalibOffsetPixel1:CalibOffsetPixel2);
+                            OffsetPixel1 op = JsonConvert.DeserializeObject<OffsetPixel1>(handIndex == 0 ? CalibOffsetPixel1 : CalibOffsetPixel2);
                             if (op != null)
                             {
                                 op.Row0 = Math.Round(RefRow.D, 1);
@@ -426,22 +531,22 @@ namespace GeneralUI.ViewModels.Page.CameraPage
                                     Column1 = Math.Round(RefColumn.D, 1)
                                 };
                             }
-                            using var mainDb=containerProvider.Resolve<MainDbContext>();
+                            using var mainDb = containerProvider.Resolve<MainDbContext>();
                             switch (handIndex)
-                            {                                
+                            {
                                 case 0:
-                                    var _param=mainDb.GlobalParams.FirstOrDefault(m => m.Name == "CalibOffsetPixel1");
+                                    var _param = mainDb.GlobalParams.FirstOrDefault(m => m.Name == "CalibOffsetPixel1");
                                     if (_param != null)
                                     {
-                                        _param.Value = JsonConvert.SerializeObject(op);
-                                    }                                    
+                                        CalibOffsetPixel1 = _param.Value = JsonConvert.SerializeObject(op);
+                                    }
                                     break;
                                 case 1:
                                     _param = mainDb.GlobalParams.FirstOrDefault(m => m.Name == "CalibOffsetPixel2");
                                     if (_param != null)
                                     {
-                                        _param.Value = JsonConvert.SerializeObject(op);
-                                    }                                   
+                                        CalibOffsetPixel2 = _param.Value = JsonConvert.SerializeObject(op);
+                                    }
                                     break;
                                 default:
                                     break;
@@ -704,10 +809,12 @@ namespace GeneralUI.ViewModels.Page.CameraPage
             CameraAppendHMessage0 = null;
         }
         public override void OnNavigatedTo(NavigationContext navigationContext)
-        {           
+        {
             //进入
             handIndex = 0;
             handDir = "Left";
+            axisX = axisCardService.A1;
+            axisY = axisCardService.A2;
             LoadParamFromDB();
             // Get the subdirectories for the specified directory.
             DirectoryInfo dir = new DirectoryInfo(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, $"Camera\\Calib\\{handDir}"));
@@ -728,6 +835,7 @@ namespace GeneralUI.ViewModels.Page.CameraPage
             drawROI = containerProvider.Resolve<IDrawROI>("DrawROI_Region2");
             leftCamera = containerProvider.Resolve<IHIKCameraService>("LeftCamera");
             rightCamera = containerProvider.Resolve<IHIKCameraService>("RightCamera");
+            NormalPointList1 = new ObservableCollection<AxisNormalPointDisp>();
         }
         #endregion
         #region 功能函数
@@ -764,10 +872,33 @@ namespace GeneralUI.ViewModels.Page.CameraPage
                 {
                     mxYJogSpeed = double.Parse(_mParam.Value);
                 }
+                else
+                {
+                    mxYJogSpeed = 50;
+                    mdb.Params.Add(new Param()
+                    {
+                        Name = "XYJogSpeed",
+                        Type = typeof(double).Name,
+                        Value = mxYJogSpeed.ToString(),
+                        Hand = handIndex
+                    });
+                }
                 _mParam = mdb.Params.FirstOrDefault(m => m.Name == "CameraExposureTime" && m.Hand == handIndex);
                 if (_mParam != null)
                 {
                     CameraExposureTime = double.Parse(_mParam.Value);
+                }
+                else
+                {
+                    CameraExposureTime = 500;
+                    mdb.Params.Add(new Param()
+                    {
+                        Name = "CameraExposureTime",
+                        Type = typeof(double).Name,
+                        Value = CameraCalibDist.ToString(),
+                        Hand = handIndex
+                    });
+                    mdb.SaveChanges();
                 }
                 _mParam = mdb.Params.FirstOrDefault(m => m.Name == "CameraCalibDist" && m.Hand == handIndex);
                 if (_mParam != null)
@@ -826,6 +957,33 @@ namespace GeneralUI.ViewModels.Page.CameraPage
                 if (_param != null)
                 {
                     CalibOffsetPixel2 = _param.Value;
+                }
+
+                NormalPointList1.Clear();
+                var _cameraCalib = mainDb.GlobalParams.FirstOrDefault(m => m.Name == (handIndex == 0 ? "CameraCalib1" : "CameraCalib2"));
+                if (_cameraCalib != null)
+                {
+                    var point = JsonConvert.DeserializeObject<MPoint>(_cameraCalib.Value);
+                    NormalPointList1.Add(new AxisNormalPointDisp
+                    {
+                        X = point.X,
+                        Y = point.Y,
+                        Name = "相机标定点-拍照",
+                        Unit = "mm"
+                    });
+                }
+
+                var _cameraCalibLazer = mainDb.GlobalParams.FirstOrDefault(m => m.Name == (handIndex == 0 ? "CameraCalibLazer1" : "CameraCalibLazer2"));
+                if (_cameraCalibLazer != null)
+                {
+                    var point = JsonConvert.DeserializeObject<MPoint>(_cameraCalibLazer.Value);
+                    NormalPointList1.Add(new AxisNormalPointDisp
+                    {
+                        X = point.X,
+                        Y = point.Y,
+                        Name = "相机标定点-焊接",
+                        Unit = "mm"
+                    });
                 }
             }
             catch (Exception ex)

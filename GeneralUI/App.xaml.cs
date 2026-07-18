@@ -97,6 +97,7 @@ namespace GeneralUI
             containerRegistry.RegisterForNavigation<ParamPage, ParamPageViewModel>();
             containerRegistry.RegisterForNavigation<IOPage, IOPageViewModel>();
             containerRegistry.RegisterForNavigation<PointsPage, PointsPageViewModel>();
+            containerRegistry.RegisterForNavigation<SettingPage, SettingPageViewModel>();
 
             containerRegistry.RegisterForNavigation<ACameraPage, ACameraPageViewModel>();
             containerRegistry.RegisterForNavigation<CameraCalibPage, CameraCalibPageViewModel>();

@@ -12,6 +12,12 @@
     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d">
+    <UserControl.Resources>
+        <Style x:Key="PointOperateButton" TargetType="Button">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Margin" Value="1,0" />
+        </Style>
+    </UserControl.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="2*" />
@@ -97,7 +103,7 @@
                     <RowDefinition Height="auto" />
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition />
+                    <ColumnDefinition Width="auto" />
                     <ColumnDefinition />
                 </Grid.ColumnDefinitions>
                 <StackPanel>
@@ -162,6 +168,71 @@
                         </i:Interaction.Triggers>
                     </ComboBox>
                 </StackPanel>
+                <ListView
+                    x:Name="normalPointList1"
+                    Grid.Column="1"
+                    ItemsSource="{Binding NormalPointList1}"
+                    SelectionMode="Single"
+                    Style="{x:Null}">
+                    <ListView.Resources>
+                        <Style TargetType="ListViewItem">
+                            <Style.Triggers>
+                                <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                    <Setter Property="IsSelected" Value="True" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ListView.Resources>
+                    <ListView.View>
+                        <GridView AllowsColumnReorder="False">
+                            <GridViewColumn DisplayMemberBinding="{Binding Name}" Header="名称" />
+                            <GridViewColumn Width="auto" Header="X">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBox Text="{Binding X}">
+                                            <i:Interaction.Triggers>
+                                                <i:EventTrigger EventName="LostFocus">
+                                                    <i:InvokeCommandAction Command="{Binding DataContext.NormalPointTextBoxLostFocusCommand, RelativeSource={RelativeSource FindAncestor, AncestorType=ListView}}" CommandParameter="{Binding Name}" />
+                                                </i:EventTrigger>
+                                            </i:Interaction.Triggers>
+                                        </TextBox>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Width="auto" Header="Y">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBox Text="{Binding Y}">
+                                            <i:Interaction.Triggers>
+                                                <i:EventTrigger EventName="LostFocus">
+                                                    <i:InvokeCommandAction Command="{Binding DataContext.NormalPointTextBoxLostFocusCommand, RelativeSource={RelativeSource FindAncestor, AncestorType=ListView}}" CommandParameter="{Binding Name}" />
+                                                </i:EventTrigger>
+                                            </i:Interaction.Triggers>
+                                        </TextBox>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn DisplayMemberBinding="{Binding Unit}" Header="单位" />
+                            <GridViewColumn Header="操作" Width="120">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button
+                                                Command="{Binding DataContext.TeachNormalPointCommand, RelativeSource={RelativeSource FindAncestor, AncestorType=ListView}}"
+                                                CommandParameter="{Binding ElementName=normalPointList1, Path=SelectedItem}"
+                                                Content="Get" />
+                                            <Button
+                                                Command="{Binding DataContext.JumpNormalPointCommand, RelativeSource={RelativeSource FindAncestor, AncestorType=ListView}}"
+                                                CommandParameter="{Binding ElementName=normalPointList1, Path=SelectedItem}"
+                                                Content="Jump"
+                                                IsEnabled="{Binding DataContext.IsBusy, RelativeSource={RelativeSource FindAncestor, AncestorType=ListView}, Converter={StaticResource BooleanReversalConverter}}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
             </Grid>
 
         </GroupBox>
