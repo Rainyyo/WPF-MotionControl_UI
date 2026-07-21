@@ -17,6 +17,9 @@
             <TabItem Width="80" Header="视觉算法">
                 <ContentControl prism:RegionManager.RegionName="VisionProgramsRegion" />
             </TabItem>
+            <TabItem Width="80" Header="飞拍对位">
+                <ContentControl prism:RegionManager.RegionName="TechFlyPointRegion" />
+            </TabItem>
             <TabItem Width="80" Header="扫码">
                 <ContentControl prism:RegionManager.RegionName="FindBarcodePageRegion" />
             </TabItem>

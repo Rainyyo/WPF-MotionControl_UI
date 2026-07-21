@@ -25,7 +25,7 @@ namespace GeneralUI.Views.Page.CameraPage
         public CameraCalibPage(IContainerProvider containerProvider)
         {
             InitializeComponent();
-            var _drawROI = containerProvider.Resolve<IDrawROI>("DrawROI_Region2");
+            var _drawROI = containerProvider.Resolve<IDrawROI>("CameraCalibDrawROI_Region");
             _drawROI.ImageViewer1 = CameraImageViewer;
         }
     }

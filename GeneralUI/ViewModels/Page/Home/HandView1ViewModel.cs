@@ -34,7 +34,6 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Forms;
 using System.Xml.Serialization;
 using ViewROI;
-using static GeneralUI.Model.Class;
 using MessageBox = HandyControl.Controls.MessageBox;
 
 namespace GeneralUI.ViewModels.Page.Home

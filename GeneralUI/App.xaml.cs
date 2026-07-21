@@ -72,8 +72,10 @@ namespace GeneralUI
             containerRegistry.Register<MainDbContext>();
             containerRegistry.Register<MDbContext>();
 
-
-            containerRegistry.RegisterSingleton<IDrawROI, DrawROI>("DrawROI_Region2");
+            containerRegistry.RegisterSingleton<IDrawROI, DrawROI>("DrawROI_Dialog");
+            containerRegistry.RegisterSingleton<IDrawROI, DrawROI>("CameraCalibDrawROI_Region");
+            containerRegistry.RegisterSingleton<IDrawROI, DrawROI>("BarcodeDrawROI_Region");
+         
 
             containerRegistry.RegisterSingleton<IPLCService, PLCService>("PLC");
             containerRegistry.RegisterSingleton<IServoModbusService, ServoModbusService>("ServoModbus");
@@ -89,7 +91,10 @@ namespace GeneralUI
             containerRegistry.RegisterDialog<AddNewPartNumView, AddNewPartNumViewModel>();
             containerRegistry.RegisterDialog<LoginDialog, LoginDialogViewModel>();
             containerRegistry.RegisterDialog<SignUpDialog, SignUpDialogViewModel>();
-            containerRegistry.RegisterDialog<CameraVisionDialog,CameraVisionDialogViewModel>();
+            containerRegistry.RegisterDialog<AddPointDialog, AddPointDialogViewModel>();
+            containerRegistry.RegisterDialog<AddBarcodePointDialog, AddBarcodePointDialogViewModel>();
+            containerRegistry.RegisterDialog<CameraVisionDialog, CameraVisionDialogViewModel>();
+
 
             containerRegistry.RegisterForNavigation<HomePage, HomePageViewModel>();
             containerRegistry.RegisterForNavigation<AxisJogPage, AxisJogPageViewModel>();
@@ -103,6 +108,8 @@ namespace GeneralUI
 
             containerRegistry.RegisterForNavigation<ACameraPage, ACameraPageViewModel>();
             containerRegistry.RegisterForNavigation<CameraCalibPage, CameraCalibPageViewModel>();
+            containerRegistry.RegisterForNavigation<BarcodePage,BarcodePageViewModel>();
+            containerRegistry.RegisterForNavigation<TechFlyPointPage, TechFlyPointPageViewModel>();
 
             containerRegistry.RegisterForNavigation<HandView1, HandView1ViewModel>();
             containerRegistry.RegisterForNavigation<HandView2, HandView2ViewModel>();

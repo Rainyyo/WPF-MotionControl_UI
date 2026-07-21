@@ -23,6 +23,7 @@ namespace GeneralUI.Service
         bool SetTriggerMode(uint triggerMode);
         bool SetExposureTime(float time);
         bool SetFrameRate(float rate);
+        bool SetGEV_SCPD(int delay = 400);
     }
     public class HIKCameraService : IHIKCameraService
     {
@@ -240,6 +241,23 @@ namespace GeneralUI.Service
                 return false;
             }
             return true;
+        }
+        /// <summary>
+        /// 设置数据包延时
+        /// </summary>
+        /// <param name="delay">最小0，最大1000000</param>
+        /// <returns></returns>
+        public bool SetGEV_SCPD(int delay = 400)
+        {
+            // ch:设置数据包延时
+            nRet = m_MyCamera.SetIntValue("GevSCPD", delay);
+            if (CErrorDefine.MV_OK != nRet)
+            {
+                Debug.WriteLine("Set TriggerMode failed:{0:x8}", nRet);
+                return false;
+            }
+            else
+                return true;
         }
     }
 }

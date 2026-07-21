@@ -59,10 +59,34 @@ namespace GeneralUI.Data.MDb
         public double ST_X { get; set; }//基准位置X
         public double ST_Y { get; set; }//基准位置Y
         public double ST_Angle { get; set; }//基准位置角度
-        public string ScriptFileName { get; set; }//脚本名称
+        public string? ScriptFileName { get; set; }//脚本名称
         public double Target_X { get; set; }//图像上的焊接位置
         public double Target_Y { get; set; }
     }
+    /*
+CREATE TABLE "VisionPoints" (
+	"Id"	INTEGER NOT NULL,
+	"Name"	NUMERIC NOT NULL,
+	"Hand"	INTEGER NOT NULL,
+	"PcsOrder"	INTEGER NOT NULL,
+	"Rec1Row1"	REAL NOT NULL,
+	"Rec1Column1"	REAL NOT NULL,
+	"Rec1Row2"	REAL NOT NULL,
+	"Rec1Column2"	REAL NOT NULL,
+	"ModelKind"	INTEGER NOT NULL,
+	"ST_X"	REAL NOT NULL,
+	"ST_Y"	REAL NOT NULL,
+	"Track"	INTEGER NOT NULL,
+	"ImagePcsOrder"	INTEGER NOT NULL,
+	"ST_Angle"	REAL NOT NULL,
+	"CameraHand"	INTEGER NOT NULL DEFAULT 0,
+	"ImageKind"	INTEGER NOT NULL DEFAULT 0,
+	"ScriptFileName"	TEXT DEFAULT '',
+	"Target_X"	REAL NOT NULL DEFAULT 0,
+	"Target_Y"	REAL NOT NULL DEFAULT 0,
+	CONSTRAINT "PK_VisionPoints" PRIMARY KEY("Id" AUTOINCREMENT)
+)
+     */
     public class ComparisonSupplement
     {
         public int Id { get; set; }

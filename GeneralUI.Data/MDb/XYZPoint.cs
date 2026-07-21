@@ -26,6 +26,26 @@ namespace GeneralUI.Data.MDb
         public double HoldMilliseconde { get; set; }
         public double TriggerPressure { get; set; }
     }
+    /*
+     CREATE TABLE "XYZPoints" (
+	"Id"	INTEGER NOT NULL,
+	"Name"	TEXT NOT NULL,
+	"Alias"	TEXT,
+	"Hand"	INTEGER NOT NULL,
+	"X"	REAL NOT NULL,
+	"Y"	REAL NOT NULL,
+	"Z"	REAL NOT NULL,
+	"IsUse"	INTEGER NOT NULL DEFAULT 0,
+	"PcsOrder"	INTEGER NOT NULL DEFAULT 0,
+	"X1"	REAL NOT NULL DEFAULT 0.0,
+	"Y1"	REAL NOT NULL DEFAULT 0.0,
+	"ProductIndex"	INTEGER NOT NULL,
+	"PcsOrderWork"	INTEGER NOT NULL DEFAULT 0,
+	"LazerDocumentIndex"	INTEGER NOT NULL,
+	"HoldMilliseconde"	REAL NOT NULL DEFAULT (0), Triggerpressure INT "100",
+	CONSTRAINT "PK_XYZRPoints" PRIMARY KEY("Id" AUTOINCREMENT)
+)
+     */
     public class MInitPoint
     {
         public double X { get; set; }
@@ -38,6 +58,7 @@ namespace GeneralUI.Data.MDb
         [Key]
         public int Id { get; set; }
         public int ProductIndex { get; set; }//产品次序
+        public int BarcodeKind { get; set; }//条码种类
         public int Kind { get; set; }//0：产品码 1：大板码 2:其他
         public double ExposureTime { get; set; }//曝光时间
         public bool UseLight1 { get; set; }//使用光源1
@@ -48,6 +69,26 @@ namespace GeneralUI.Data.MDb
         public double Rec1Row2 { get; set; }//识别区域
         public double Rec1Column2 { get; set; }//识别区域
     }
+    /*
+     CREATE TABLE "BarcodePoints" (
+	"Id"	INTEGER NOT NULL,
+	"Hand"	INTEGER NOT NULL,
+	"ProductIndex"	INTEGER NOT NULL,
+	"BarcodeKind"	INTEGER NOT NULL,
+	"X"	REAL NOT NULL,
+	"Y"	REAL NOT NULL,
+	"Z"	REAL NOT NULL,
+	"ExposureTime"	REAL NOT NULL DEFAULT 0,
+	"Kind"	INTEGER NOT NULL DEFAULT 0,
+	"UseLight1"	INTEGER NOT NULL DEFAULT 0,
+	"UseLight2"	INTEGER NOT NULL DEFAULT 0,
+	"Rec1Row1"	REAL NOT NULL DEFAULT 0,
+	"Rec1Column1"	REAL NOT NULL DEFAULT 0,
+	"Rec1Row2"	REAL NOT NULL DEFAULT 0,
+	"Rec1Column2"	REAL NOT NULL DEFAULT 0,
+	CONSTRAINT "PK_BarcodePoints" PRIMARY KEY("Id" AUTOINCREMENT)
+)
+     */
     public class FlyGrabPoint : MPoint
     {
         [Key]
@@ -59,4 +100,26 @@ namespace GeneralUI.Data.MDb
         public bool UseLight1 { get; set; }//使用光源1
         public bool UseLight2 { get; set; }//使用光源2
     }
+    /*
+     CREATE TABLE FlyGrabPoints (
+    Id        INTEGER NOT NULL,
+    Hand      INTEGER NOT NULL,
+    X         REAL    NOT NULL,
+    Y         REAL    NOT NULL,
+    Z         REAL    NOT NULL,
+    PcsOrder  INTEGER NOT NULL
+                      DEFAULT 0,
+    Track     INTEGER NOT NULL
+                      DEFAULT 0,
+    Kind      INTEGER NOT NULL
+                      DEFAULT 0,
+    UseLight1 INTEGER NOT NULL
+                      DEFAULT 0,
+    UseLight2 INTEGER NOT NULL
+                      DEFAULT 0,
+    CONSTRAINT PK_FlyGrabPoints PRIMARY KEY (
+        Id AUTOINCREMENT
+    )
+)
+     */
 }

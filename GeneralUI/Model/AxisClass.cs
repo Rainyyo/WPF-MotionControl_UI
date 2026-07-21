@@ -34,5 +34,5 @@ namespace GeneralUI.Model
         /// 相机IP
         /// </summary>
         public string CameraIP { get; set; }
-    }
+    }   
 }

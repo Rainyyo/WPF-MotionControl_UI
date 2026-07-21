@@ -726,7 +726,7 @@ namespace GeneralUI.ViewModels.Page.ParamPage
                         MessageBox.Show(ex.Message, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
                     }
                 }
-            }, "notifyWindow");
+            });
         }
         void ExecuteSelectAllCommand(object obj)
         {

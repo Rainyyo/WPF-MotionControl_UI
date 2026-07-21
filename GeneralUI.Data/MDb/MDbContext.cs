@@ -31,6 +31,15 @@ namespace GeneralUI.Data.MDb
         public DbSet<VisionPoint> VisionPoints { get; set; }
         public DbSet<VisionProgram> VisionPrograms { get; set; }
         public DbSet<VisionProject> VisionProjects { get; set; }
+        /*
+          CREATE TABLE "VisionScripts" (
+	"Id"	INTEGER NOT NULL,
+	"PointId"	INTEGER NOT NULL,
+	"ScriptFileName"	TEXT NOT NULL,
+	"PcsOrder"	INTEGER NOT NULL, IsUse INTEGER NOT NULL DEFAULT 0,
+	CONSTRAINT "PK_VisionScripts" PRIMARY KEY("Id" AUTOINCREMENT)
+)
+         */
         public DbSet<ComparisonSupplement> ComparisonSupplements { get; set; }
     }
 }

@@ -24,23 +24,6 @@ namespace GeneralUI.ViewModels.Page.CameraPage
             get { return curRole; }
             set { SetProperty(ref curRole, value); }
         }
-        //private DelegateCommand<object> _command;
-        //public DelegateCommand<object> Command => _command ??= new DelegateCommand<object>((param) =>
-        //{
-        //    switch (param.ToString())
-        //    {
-        //        case "0":
-        //            _regionManager.Regions["VisionSubRegion"].RequestNavigate("VisionProgramPage");
-        //            break;
-        //        case "1":
-        //            _regionManager.Regions["VisionSubRegion"].RequestNavigate("CameraCalibPage");
-        //            break;
-        //        default:
-        //            // TODO: 默认处理
-        //            break;
-        //    }
-
-        //});
         #region 导航
         public override void OnNavigatedFrom(NavigationContext navigationContext)
         {
@@ -56,7 +39,8 @@ namespace GeneralUI.ViewModels.Page.CameraPage
             Application.Current.Dispatcher.BeginInvoke(new Action(() =>
             {
                 _regionManager.Regions["VisionProgramsRegion"].RequestNavigate("VisionProgramPage");
-                _regionManager.Regions["FindBarcodePageRegion"].RequestNavigate("FindBarcodePage");
+                _regionManager.Regions["TechFlyPointRegion"].RequestNavigate("TechFlyPointPage");
+                _regionManager.Regions["FindBarcodePageRegion"].RequestNavigate("BarcodePage");
                 _regionManager.Regions["CameraCalibPageRegion"].RequestNavigate("CameraCalibPage");
             }), System.Windows.Threading.DispatcherPriority.Loaded);
         }
