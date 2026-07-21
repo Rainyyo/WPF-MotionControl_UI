@@ -1,17 +1,24 @@
-﻿using GeneralMotionControlProject.WPF;
+﻿using GeneralMotionControlProject.Axis;
+using GeneralMotionControlProject.Axis.googoltech.GTS;
+using GeneralMotionControlProject.WPF;
 using GeneralMotionControlProject.WPF.Extensions;
 using GeneralMotionControlProject.WPF.Services;
 using GeneralUI.Data.MainDb;
 using GeneralUI.Data.MDb;
 using GeneralUI.Model;
+using GeneralUI.Model.Display;
 using GeneralUI.Service;
+using HandyControl.Tools.Extension;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
 using NLog;
 using Prism.Commands;
 using Prism.Ioc;
 using Prism.Regions;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -24,9 +31,13 @@ namespace GeneralUI.ViewModels.Page.ParamPage
 {
     public class SettingPageViewModel : NavigationViewModel
     {
-         private readonly IAuthnAndAuthzService _authnAndAuthzService;
+        private readonly IAxisCardService axisCardService;
+        private readonly IAuthnAndAuthzService _authnAndAuthzService;
         int handIndex = 0;
         private Logger logger = LogManager.GetLogger("logmodel1");
+        private string PointInit = string.Empty;
+        private AxisParm axisX, axisY;
+        private CancellationTokenSource source0, source1;
         #region 属性   
         private Role curRole;
         public Role CurRole
@@ -72,20 +83,6 @@ namespace GeneralUI.ViewModels.Page.ParamPage
         {
             get { return leftWaitCount; }
             set { SetProperty(ref leftWaitCount, value); }
-        }
-
-
-        private bool isConfirmAlarm;
-        public bool IsConfirmAlarm
-        {
-            get { return isConfirmAlarm; }
-            set { SetProperty(ref isConfirmAlarm, value); }
-        }
-        private string confirmPassword = string.Empty;
-        public string ConfirmPassword
-        {
-            get { return confirmPassword; }
-            set { SetProperty(ref confirmPassword, value); }
         }
         private double xYRunSpeed;
         public double XYRunSpeed
@@ -147,13 +144,47 @@ namespace GeneralUI.ViewModels.Page.ParamPage
             get { return dataPath; }
             set { SetProperty(ref dataPath, value); }
         }
+        private ObservableCollection<AxisNormalPointDisp> normalPointList1;
+        public ObservableCollection<AxisNormalPointDisp> NormalPointList1
+        {
+            get { return normalPointList1; }
+            set { SetProperty(ref normalPointList1, value); }
+        }
 
+        private double timeOutAlarm;
+        public double TimeOutAlarm
+        {
+            get { return timeOutAlarm; }
+            set { SetProperty(ref timeOutAlarm, value); }
+        }
+        private bool isConfirmAlarm;
+        public bool IsConfirmAlarm
+        {
+            get { return isConfirmAlarm; }
+            set { SetProperty(ref isConfirmAlarm, value); }
+        }
+        private string confirmPassword = string.Empty;
+        public string ConfirmPassword
+        {
+            get { return confirmPassword; }
+            set { SetProperty(ref confirmPassword, value); }
+        }
         #endregion
         #region 方法绑定
         private DelegateCommand _SelectionChangedCommand;
         public DelegateCommand SelectionChangedCommand => _SelectionChangedCommand ??= new DelegateCommand(() =>
         {
             handIndex = (int)CurHand;
+            if (handIndex == 0)
+            {
+                axisX = axisCardService.A1;
+                axisY = axisCardService.A2;
+            }
+            else if (handIndex == 1)
+            {
+                axisX = axisCardService.A5;
+                axisY = axisCardService.A6;
+            }
             LoadParamFromDB((int)CurHand);
             LoadGlobalParams();
             MessageBox.Show($"已切换为{CurHand.GetEnumDescription()}", "关闭", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -306,6 +337,39 @@ namespace GeneralUI.ViewModels.Page.ParamPage
                             }
                         }
                         break;
+                    case "TimeOutAlarm":
+                        {
+                            using var mdb = containerProvider.Resolve<MainDbContext>();
+                            var _mParam = mdb.GlobalParams.FirstOrDefault(m => m.Name == "TimeOutAlarm");
+                            if (_mParam != null)
+                            {
+                                _mParam.Value = TimeOutAlarm.ToString();
+                                mdb.SaveChanges();
+                            }
+                        }
+                        break;
+                    case "IsConfirmAlarm":
+                        {
+                            using var mdb = containerProvider.Resolve<MainDbContext>();
+                            var _mParam = mdb.GlobalParams.FirstOrDefault(m => m.Name == "IsConfirmAlarm");
+                            if (_mParam != null)
+                            {
+                                _mParam.Value = IsConfirmAlarm.ToString();
+                                mdb.SaveChanges();
+                            }
+                        }
+                        break;
+                    case "ConfirmPassword":
+                        {
+                            using var mdb = containerProvider.Resolve<MainDbContext>();
+                            var _mParam = mdb.GlobalParams.FirstOrDefault(m => m.Name == "ConfirmPassword");
+                            if (_mParam != null)
+                            {
+                                _mParam.Value = ConfirmPassword.ToString();
+                                mdb.SaveChanges();
+                            }
+                        }
+                        break;
                     default:
                         break;
                 }
@@ -357,7 +421,96 @@ namespace GeneralUI.ViewModels.Page.ParamPage
                             break;
                     }
                 }
-            }          
+            }
+        });
+        private DelegateCommand<object> _teachNormalPointCommand;
+        public DelegateCommand<object> TeachNormalPointCommand => _teachNormalPointCommand ??= new DelegateCommand<object>((param) =>
+        {
+            if (param is AxisNormalPointDisp point)
+            {
+                using var mdb = containerProvider.Resolve<MDbContext>();
+                if (MessageBox.Show($"确认示教\"{point.Name}\"吗？", "确认", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.OK)
+                {
+                    switch (point.Name)
+                    {
+                        case "初始点":
+                            {
+                                switch (handIndex)
+                                {
+                                    case 0:
+                                        {
+                                            var _pointInitb = JsonConvert.DeserializeObject<MPoint>(PointInit);
+                                            point.X = _pointInitb.X = Math.Round(GTSCard.GetEnc(axisX), 3);
+                                            point.Y = _pointInitb.Y = Math.Round(GTSCard.GetEnc(axisY), 3);
+                                            var _param = mdb.Params.FirstOrDefault(m => m.Name == "PointInit" && m.Hand == 0);
+                                            if (_param != null)
+                                            {
+                                                PointInit = _param.Value = JsonConvert.SerializeObject(_pointInitb);
+                                            }
+
+                                        }
+                                        break;
+                                    case 1:
+                                        {
+                                            var _pointInitb = JsonConvert.DeserializeObject<MPoint>(PointInit);
+                                            point.X = _pointInitb.X = Math.Round(GTSCard.GetEnc(axisX), 3);
+                                            point.Y = _pointInitb.Y = Math.Round(GTSCard.GetEnc(axisY), 3);
+                                            var _param = mdb.Params.FirstOrDefault(m => m.Name == "PointInit" && m.Hand == 1);
+                                            if (_param != null)
+                                            {
+                                                PointInit = _param.Value = JsonConvert.SerializeObject(_pointInitb);
+                                            }
+                                        }
+                                        break;
+                                    default:
+                                        break;
+                                }
+                            }
+                            break;
+                        default:
+                            break;
+                    }
+                    if (mdb.ChangeTracker.HasChanges())
+                    {
+                        mdb.SaveChanges();
+                    }
+                }
+            }
+
+        });
+        private DelegateCommand<object> _jumpNormalPointCommand;
+        public DelegateCommand<object> JumpNormalPointCommand => _jumpNormalPointCommand ??= new DelegateCommand<object>(async (param) =>
+        {
+            if (param is AxisNormalPointDisp point)
+            {
+                if (MessageBox.Show($"确认Jump运动到\"{point.Name}\"吗？", "确认", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+                {
+
+                    GTSCard.ServoOn(axisX);//X
+                    GTSCard.ServoOn(axisY);//Y
+                    GTSCard.AxisPosSet(axisX, GTSCard.GetEnc(axisX));
+                    GTSCard.AxisPosSet(axisY, GTSCard.GetEnc(axisY));
+                    source1 = new CancellationTokenSource();
+                    CancellationToken token = source1.Token;
+                    await Task.Run(() => JumpAction(token, point.X, point.Y, axisX, axisY, 9, 15), token);
+
+                }
+            }
+
+        });
+        private DelegateCommand<object> _confirmAlarCommand;
+        public DelegateCommand<object> ConfirmAlarCommand => _confirmAlarCommand ??= new DelegateCommand<object>((param) =>
+        {
+            if (param is bool r)
+            {
+                using var mdb = containerProvider.Resolve<MainDbContext>();
+                var _mParam = mdb.GlobalParams.FirstOrDefault(m => m.Name == "IsConfirmAlarm");
+                if (_mParam != null)
+                {
+                    _mParam.Value = r.ToString();
+                    mdb.SaveChanges();
+                }
+            }
         });
         #endregion
         #region 导航
@@ -371,6 +524,8 @@ namespace GeneralUI.ViewModels.Page.ParamPage
             //进入
             var loginstate = _authnAndAuthzService.GetLoginState();
             CurRole = loginstate.Role;
+            axisX = axisCardService.A1;
+            axisY = axisCardService.A2;
             LoadParamFromDB(0);
             LoadGlobalParams();
         }
@@ -378,7 +533,9 @@ namespace GeneralUI.ViewModels.Page.ParamPage
         #region 构造函数
         public SettingPageViewModel(IContainerProvider containerProvider) : base(containerProvider)
         {
+            axisCardService = containerProvider.Resolve<IAxisCardService>("GTSCard");
             _authnAndAuthzService = containerProvider.Resolve<IAuthnAndAuthzService>();
+            NormalPointList1 = new ObservableCollection<AxisNormalPointDisp>();
         }
         #endregion
         void LoadParamFromDB(int handIndex)
@@ -485,7 +642,7 @@ namespace GeneralUI.ViewModels.Page.ParamPage
                 _mParam = mdb.Params.FirstOrDefault(m => m.Name == "PreDelay" && m.Hand == handIndex);
                 if (_mParam != null)
                 {
-                    PreDelay= Convert.ToDouble(_mParam.Value);
+                    PreDelay = Convert.ToDouble(_mParam.Value);
                 }
                 else
                 {
@@ -501,7 +658,7 @@ namespace GeneralUI.ViewModels.Page.ParamPage
                 _mParam = mdb.Params.FirstOrDefault(m => m.Name == "UltrasoundPreDelay" && m.Hand == handIndex);
                 if (_mParam != null)
                 {
-                    UltrasoundPreDelay= Convert.ToDouble(_mParam.Value);
+                    UltrasoundPreDelay = Convert.ToDouble(_mParam.Value);
                 }
                 else
                 {
@@ -530,14 +687,14 @@ namespace GeneralUI.ViewModels.Page.ParamPage
                         Hand = 0,
                     });
                 }
-               _mParam = mdb.Params.FirstOrDefault(m => m.Name == "ImagePath" && m.Hand == 0);
+                _mParam = mdb.Params.FirstOrDefault(m => m.Name == "ImagePath" && m.Hand == 0);
                 if (_mParam != null)
                 {
                     ImagePath = _mParam.Value;
                 }
                 else
                 {
-                    ImagePath = @"D:\存图"; 
+                    ImagePath = @"D:\存图";
                     mdb.Params.Add(new Param
                     {
                         Name = "ImagePath",
@@ -562,11 +719,42 @@ namespace GeneralUI.ViewModels.Page.ParamPage
                         Hand = 0
                     });
                 }
+                NormalPointList1.Clear();
+                var _pointParam = mdb.Params.FirstOrDefault(m => m.Name == "PointInit" && m.Hand == handIndex);
+                if (_pointParam != null)
+                {
+                    PointInit = _pointParam.Value;
+                    var pointInit = JsonConvert.DeserializeObject<MPoint>(_pointParam.Value);
+                    NormalPointList1.Add(new AxisNormalPointDisp
+                    {
+                        X = pointInit.X,
+                        Y = pointInit.Y,
+                        Z = pointInit.Z,
+                        Name = "初始点",
+                        Unit = "mm"
+                    });
+                }
+                else
+                {
+                    var pointInit = new MPoint
+                    {
+                        X = 0,
+                        Y = 0.0,
+                        Z = 0
+                    };
+                    string jsonValue = JsonConvert.SerializeObject(pointInit);
+                    mdb.Params.Add(new Param
+                    {
+                        Name = "PointInit",
+                        Value = jsonValue,
+                        Type = typeof(MPoint).Name,
+                        Hand = handIndex
+                    });
+                }
                 if (mdb.ChangeTracker.HasChanges())
                 {
                     mdb.SaveChanges();
                 }
-
             }
             catch (Exception ex)
             {
@@ -627,6 +815,54 @@ namespace GeneralUI.ViewModels.Page.ParamPage
                         Remark = "是否启用视觉"
                     });
                 }
+                _mParam = mdb.GlobalParams.FirstOrDefault(m => m.Name == "TimeOutAlarm");
+                if (_mParam != null)
+                {
+                    TimeOutAlarm = Convert.ToDouble(_mParam.Value);
+                }
+                else
+                {
+                    TimeOutAlarm = 5;
+                    mdb.GlobalParams.Add(new GlobalParams
+                    {
+                        Name = "TimeOutAlarm",
+                        Value = TimeOutAlarm.ToString(),
+                        Type = typeof(int).Name,
+                        Remark = "超时报警"
+                    });
+                }
+                _mParam = mdb.GlobalParams.FirstOrDefault(m => m.Name == "IsConfirmAlarm");
+                if (_mParam != null)
+                {
+                    IsConfirmAlarm = Convert.ToBoolean(_mParam.Value);
+                }
+                else
+                {
+                    IsConfirmAlarm = false;
+                    mdb.GlobalParams.Add(new GlobalParams
+                    {
+                        Name = "IsConfirmAlarm",
+                        Value = IsConfirmAlarm.ToString(),
+                        Type = typeof(Boolean).Name,
+                        Remark = "是否启用报警确认"
+                    });
+                }
+                _mParam = mdb.GlobalParams.FirstOrDefault(m => m.Name == "ConfirmPassword");
+                if (_mParam != null)
+                {
+                    ConfirmPassword = (_mParam.Value);
+                }
+                else
+                {
+                    ConfirmPassword = "12345";
+                    mdb.GlobalParams.Add(new GlobalParams
+                    {
+                        Name = "ConfirmPassword",
+                        Value = ConfirmPassword.ToString(),
+                        Type = typeof(int).Name,
+                        Remark = "报警确认密码"
+                    });
+                }
                 if (mdb.ChangeTracker.HasChanges())
                 {
                     mdb.SaveChanges();
@@ -636,6 +872,60 @@ namespace GeneralUI.ViewModels.Page.ParamPage
             {
                 logger.Error(ex);
                 MessageBox.Show(ex.Message, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+        private void JumpAction(CancellationToken token, double tartgetX, double tartgetY, AxisParm axisX, AxisParm axisY, int CylinderIndex, int SensorIndex)
+        {
+            try
+            {
+                int stepnum = 0;
+                while (true)
+                {
+                    if (token.IsCancellationRequested)
+                    {
+                        return;
+                    }
+                    switch (stepnum)
+                    {
+                        case 0://Z运动到安全位
+                            {
+                                //pLC.WriteYCoil(CylinderIndex, false);
+                                stepnum = 1;
+                            }
+                            break;
+                        case 1:
+                            //var xCoils = pLC.ReadXCoils(SensorIndex, 1);
+                            //if (xCoils != null)
+                            {
+                                //if (xCoils[0])
+                                {
+                                    stepnum = 2;
+                                }
+                            }
+                            break;
+                        case 2:
+                            {
+                                GTSCard.AxisPosMove(ref axisX, tartgetX, 50);
+                                GTSCard.AxisPosMove(ref axisY, tartgetY, 50);
+                                stepnum = 3;
+                            }
+                            break;
+                        case 3:
+                            if (GTSCard.AxisPosMoveCheckDone(axisX) && GTSCard.AxisPosMoveCheckDone(axisY))
+                            {
+                                return;
+                            }
+                            break;
+                        default:
+                            break;
+                    }
+                    System.Threading.Thread.Sleep(100);
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex);
+                Debug.WriteLine(ex.Message);
             }
         }
     }

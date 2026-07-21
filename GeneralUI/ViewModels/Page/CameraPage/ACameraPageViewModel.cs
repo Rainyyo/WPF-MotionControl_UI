@@ -55,8 +55,8 @@ namespace GeneralUI.ViewModels.Page.CameraPage
             // 🔥 关键：延迟执行，确保 Region 已经创建
             Application.Current.Dispatcher.BeginInvoke(new Action(() =>
             {
-                //_regionManager.Regions["VisionSubRegion"].RequestNavigate("VisionProgramPage");
                 _regionManager.Regions["VisionProgramsRegion"].RequestNavigate("VisionProgramPage");
+                _regionManager.Regions["FindBarcodePageRegion"].RequestNavigate("FindBarcodePage");
                 _regionManager.Regions["CameraCalibPageRegion"].RequestNavigate("CameraCalibPage");
             }), System.Windows.Threading.DispatcherPriority.Loaded);
         }

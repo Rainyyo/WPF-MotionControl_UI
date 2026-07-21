@@ -80,6 +80,8 @@ namespace GeneralUI
             containerRegistry.RegisterSingleton<IAxisCardService, AxisCardService>("GTSCard");
             containerRegistry.RegisterSingleton<IHIKCameraService, HIKCameraService>("LeftCamera");
             containerRegistry.RegisterSingleton<IHIKCameraService, HIKCameraService>("RightCamera");
+            containerRegistry.RegisterSingleton<IUltrasonicService, UltrasonicBransonN01Service>("leftUltrasonic");
+            containerRegistry.RegisterSingleton<IUltrasonicService, UltrasonicBransonN01Service>("rightUltrasonic");
 
             containerRegistry.Register<IDialogHostService, DialogHostService>();
             containerRegistry.Register<IAuthnAndAuthzService, AuthnAndAuthzService>();

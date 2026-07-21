@@ -28,5 +28,10 @@ namespace GeneralUI.Views.Page.Home
         {
             MsgTextBox.ScrollToEnd();
         }
+
+        private void ClearMenuItem_Click(object sender, RoutedEventArgs e)
+        {
+            MsgTextBox.Clear();
+        }
     }
 }

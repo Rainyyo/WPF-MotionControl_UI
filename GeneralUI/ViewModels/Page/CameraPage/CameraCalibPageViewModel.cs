@@ -156,7 +156,7 @@ namespace GeneralUI.ViewModels.Page.CameraPage
         });
 
         private DelegateCommand<object> _teachNormalPointCommand;
-        public DelegateCommand<object> CommaTeachNormalPointCommandnd => _teachNormalPointCommand ??= new DelegateCommand<object>((param) =>
+        public DelegateCommand<object> TeachNormalPointCommand => _teachNormalPointCommand ??= new DelegateCommand<object>((param) =>
         {
             if (param is AxisNormalPointDisp point)
             {
@@ -175,10 +175,10 @@ namespace GeneralUI.ViewModels.Page.CameraPage
                                             point.X = _cameraCalib.X = Math.Round(GTSCard.GetEnc(axisX), 3);
                                             point.Y = _cameraCalib.Y = Math.Round(GTSCard.GetEnc(axisY), 3);
                                             var _param = mainDb.GlobalParams.FirstOrDefault(m => m.Name == "CameraCalib1");
-                                            if (_param!=null)
+                                            if (_param != null)
                                             {
-                                                CameraCalib1= _param.Value = JsonConvert.SerializeObject(_cameraCalib);
-                                            } 
+                                                CameraCalib1 = _param.Value = JsonConvert.SerializeObject(_cameraCalib);
+                                            }
 
                                         }
                                         break;
@@ -243,7 +243,26 @@ namespace GeneralUI.ViewModels.Page.CameraPage
             }
 
         });
+        private DelegateCommand<object> _jumpNormalPointCommand;
+        public DelegateCommand<object> JumpNormalPointCommand => _jumpNormalPointCommand ??= new DelegateCommand<object>(async (param) =>
+        {
+            if (param is AxisNormalPointDisp point)
+            {
+                if (MessageBox.Show($"确认Jump运动到\"{point.Name}\"吗？", "确认", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+                {
 
+                    GTSCard.ServoOn(axisX);//X
+                    GTSCard.ServoOn(axisY);//Y
+                    GTSCard.AxisPosSet(axisX, GTSCard.GetEnc(axisX));
+                    GTSCard.AxisPosSet(axisY, GTSCard.GetEnc(axisY));
+                    source1 = new CancellationTokenSource();
+                    CancellationToken token = source1.Token;
+                    await Task.Run(() => JumpAction(token, point.X, point.Y, axisX, axisY, 9, 15), token);
+
+                }
+            }
+
+        });
 
 
         private DelegateCommand<object> cameraOperateCommand;
@@ -1072,6 +1091,61 @@ namespace GeneralUI.ViewModels.Page.CameraPage
             catch (Exception ex)
             {
                 logger.Error(ex);
+            }
+        }
+
+        private void JumpAction(CancellationToken token, double tartgetX, double tartgetY, AxisParm axisX, AxisParm axisY, int CylinderIndex, int SensorIndex)
+        {
+            try
+            {
+                int stepnum = 0;
+                while (true)
+                {
+                    if (token.IsCancellationRequested)
+                    {
+                        return;
+                    }
+                    switch (stepnum)
+                    {
+                        case 0://Z运动到安全位
+                            {
+                                //pLC.WriteYCoil(CylinderIndex, false);
+                                stepnum = 1;
+                            }
+                            break;
+                        case 1:
+                            //var xCoils = pLC.ReadXCoils(SensorIndex, 1);
+                            //if (xCoils != null)
+                            {
+                                //if (xCoils[0])
+                                {
+                                    stepnum = 2;
+                                }
+                            }
+                            break;
+                        case 2:
+                            {
+                                GTSCard.AxisPosMove(ref axisX, tartgetX, 50);
+                                GTSCard.AxisPosMove(ref axisY, tartgetY, 50);
+                                stepnum = 3;
+                            }
+                            break;
+                        case 3:
+                            if (GTSCard.AxisPosMoveCheckDone(axisX) && GTSCard.AxisPosMoveCheckDone(axisY))
+                            {
+                                return;
+                            }
+                            break;
+                        default:
+                            break;
+                    }
+                    System.Threading.Thread.Sleep(100);
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex);
+                Debug.WriteLine(ex.Message);
             }
         }
         #endregion

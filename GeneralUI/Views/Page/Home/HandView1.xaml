@@ -12,6 +12,7 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition />
+            <RowDefinition Height="Auto" />
             <RowDefinition />
         </Grid.RowDefinitions>
         <GroupBox Header="视觉">
@@ -25,10 +26,16 @@
                 ROIList="{Binding CameraROIList0}"
                 Repaint="{Binding CameraRepaint0}" />
         </GroupBox>
-        <Grid Grid.Row="1">
+        <TextBlock
+            Grid.Row="1"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Bottom"
+            d:Text="程序步:0"
+            Text="{Binding StepNumShow, StringFormat=程序步:{0}}" />
+        <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1.8*" />
                 <ColumnDefinition />
+                <ColumnDefinition Width="0.2*" />
             </Grid.ColumnDefinitions>
             <GroupBox Header="日志">
                 <TextBox
@@ -43,7 +50,7 @@
                     Cursor="Arrow"
                     FontFamily="宋体"
                     FontSize="14"
-                    Foreground="#64748B"
+                    Foreground="White"
                     IsReadOnly="True"
                     Text="{Binding MessageStr}"
                     TextChanged="MsgTextBox_TextChanged"
@@ -52,14 +59,20 @@
                     <TextBox.ContextMenu>
                         <ContextMenu>
                             <MenuItem
-                                Width="auto"
+                                Width="100"
                                 Click="ClearMenuItem_Click"
                                 Header="清除" />
                         </ContextMenu>
                     </TextBox.ContextMenu>
                 </TextBox>
             </GroupBox>
-            <GroupBox Grid.Column="1" Header="操作" />
+            <GroupBox Grid.Column="1" Header="操作">
+                <Button
+                    Command="{Binding Command}"
+                    CommandParameter="测试"
+                    Content="测试"
+                    Visibility="Collapsed" />
+            </GroupBox>
         </Grid>
     </Grid>
 </UserControl>

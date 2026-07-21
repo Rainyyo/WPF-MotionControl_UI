@@ -11,6 +11,19 @@ using System.Threading.Tasks;
 
 namespace GeneralUI.Service
 {
+    interface IHIKCameraService
+    {
+        cbOutputExdelegate ImageCallback { get; set; }
+        ConcurrentQueue<HObject> ImageQueue { get; set; }
+        bool m_bIsDeviceOpen { get; set; }
+        bool OpenCamera(string cameraIP);
+        void CloseCamera();
+        bool StartGrabe();
+        bool StopGrabe();
+        bool SetTriggerMode(uint triggerMode);
+        bool SetExposureTime(float time);
+        bool SetFrameRate(float rate);
+    }
     public class HIKCameraService : IHIKCameraService
     {
         private int nRet = CErrorDefine.MV_OK;

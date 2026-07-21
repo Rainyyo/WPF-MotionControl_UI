@@ -4,6 +4,13 @@ using System;
 using System.IO.Ports;
 namespace GeneralUI.Service
 {
+    interface IServoModbusService
+    {
+        bool Connected { get; set; }
+        bool Connect(string _portName);
+        int ReadInovance(byte station);
+        void Close();
+    }
     public class ServoModbusService : IServoModbusService
     {
         public bool Connected { get; set; }

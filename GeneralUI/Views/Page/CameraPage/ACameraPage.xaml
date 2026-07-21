@@ -17,8 +17,14 @@
             <TabItem Width="80" Header="视觉算法">
                 <ContentControl prism:RegionManager.RegionName="VisionProgramsRegion" />
             </TabItem>
-            <TabItem Width="80" Header="相机标定">
-                <ContentControl prism:RegionManager.RegionName="CameraCalibPageRegion" Visibility="{Binding CurRole, Converter={StaticResource Role2VisibilityConverter}, ConverterParameter={x:Static sysclass:Role.Admin}}" />
+            <TabItem Width="80" Header="扫码">
+                <ContentControl prism:RegionManager.RegionName="FindBarcodePageRegion" />
+            </TabItem>
+            <TabItem
+                Width="80"
+                Header="相机标定"
+                Visibility="{Binding CurRole, Converter={StaticResource Role2VisibilityConverter}, ConverterParameter={x:Static sysclass:Role.Admin}}">
+                <ContentControl prism:RegionManager.RegionName="CameraCalibPageRegion" />
             </TabItem>
 
         </TabControl>

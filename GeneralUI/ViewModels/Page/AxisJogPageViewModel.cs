@@ -301,14 +301,14 @@ namespace GeneralUI.ViewModels.Page
                         GTSCard.AxisPosSet(axisY, GTSCard.GetEnc(axisY));
                         source1 = new CancellationTokenSource();
                         CancellationToken token = source1.Token;
-                        if (true)
-                        {
-                            await Task.Run(() => JumpAction(token, TestPoint_X, TestPoint_Y, axisX, axisY, 9, 15), token).ContinueWith(t => { IsBusy = false; });
-                        }
-                        else
-                        {
-                            MessageBox.Show("PLC未连接，无法复位气缸！", "错误", MessageBoxButton.OK, MessageBoxImage.Warning);
-                        }
+                        //if (true)
+                        //{
+                        await Task.Run(() => JumpAction(token, TestPoint_X, TestPoint_Y, axisX, axisY, 9, 15), token).ContinueWith(t => { IsBusy = false; });
+                        //}
+                        //else
+                        //{
+                        //    MessageBox.Show("PLC未连接，无法复位气缸！", "错误", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        //}
 
                     }
                     break;
@@ -327,7 +327,7 @@ namespace GeneralUI.ViewModels.Page
             GTSCard.AxisStop(axisY, 0);
             source0?.Cancel();
             source1?.Cancel();
-            lastJogClickDt = DateTime.Now;            
+            lastJogClickDt = DateTime.Now;
             axisX = axisCardService.A1;
             axisY = axisCardService.A2;
             logger = LogManager.GetLogger("logmodel1");
@@ -517,7 +517,7 @@ namespace GeneralUI.ViewModels.Page
                                 //}
                                 return;
                             }
-                            break;                        
+                            break;
                         default:
                             break;
                     }

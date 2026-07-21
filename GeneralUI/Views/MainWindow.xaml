@@ -11,7 +11,7 @@
     Width="1080"
     Height="830"
     prism:ViewModelLocator.AutoWireViewModel="True"
-   
+    WindowStartupLocation="CenterScreen"
     WindowStyle="None">
     <Window.Resources>
         <ObjectDataProvider

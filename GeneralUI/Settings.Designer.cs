@@ -34,5 +34,24 @@ namespace GeneralUI {
                 this["LoginState"] = value;
             }
         }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("2")]
+        public int StationIndex {
+            get {
+                return ((int)(this["StationIndex"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.SpecialSettingAttribute(global::System.Configuration.SpecialSetting.ConnectionString)]
+        [global::System.Configuration.DefaultSettingValueAttribute("http://127.0.0.1:8080/api/barcode/")]
+        public string BarcodeApiUrl {
+            get {
+                return ((string)(this["BarcodeApiUrl"]));
+            }
+        }
     }
 }
