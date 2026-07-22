@@ -14,7 +14,7 @@ namespace GeneralUI.Service
 {
     public interface IGetBarcodeService
     {
-        string BoardBarcdoe { get; set; }
+        string BoardBarcode { get; set; }
         string[] Barcodes { get; set; }
         SampleFlagInfo[] SampleFlagArr { get; set; }
 

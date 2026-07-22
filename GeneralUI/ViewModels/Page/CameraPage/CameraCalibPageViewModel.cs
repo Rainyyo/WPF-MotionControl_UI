@@ -190,7 +190,7 @@ namespace GeneralUI.ViewModels.Page.CameraPage
                                             var _param = mainDb.GlobalParams.FirstOrDefault(m => m.Name == "CameraCalib2");
                                             if (_param != null)
                                             {
-                                                CameraCalib1 = _param.Value = JsonConvert.SerializeObject(_cameraCalib);
+                                                CameraCalib2 = _param.Value = JsonConvert.SerializeObject(_cameraCalib);
                                             }
                                         }
                                         break;
@@ -223,7 +223,7 @@ namespace GeneralUI.ViewModels.Page.CameraPage
                                             var _param = mainDb.GlobalParams.FirstOrDefault(m => m.Name == "CameraCalibLazer2");
                                             if (_param != null)
                                             {
-                                                CameraCalib1 = _param.Value = JsonConvert.SerializeObject(_cameraCalibLazer);
+                                                CameraCalib2 = _param.Value = JsonConvert.SerializeObject(_cameraCalibLazer);
                                             }
                                         }
                                         break;

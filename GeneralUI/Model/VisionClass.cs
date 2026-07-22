@@ -2,6 +2,7 @@
 using GeneralMotionControlProject.Vision.Models;
 using GeneralMotionControlProject.Vision.Models.Display;
 using GeneralUI.Data.MDb;
+using GeneralUI.Service;
 using HalconDotNet;
 using Newtonsoft.Json;
 using NLog;
@@ -268,25 +269,25 @@ namespace GeneralUI.Model
                 }
             }
         }
-        //public static string GetFromBarService(IGetBarcodeService getBarcodeService)
-        //{
-        //    var fullbars = getBarcodeService.Barcodes.Where(x => !string.IsNullOrEmpty(x));
-        //    if (fullbars.Any())
-        //    {
-        //        var bars = fullbars.ToArray();
-        //        //剔除非法字符
-        //        StringBuilder rBuilder = new StringBuilder(string.Join("_", bars));
-        //        foreach (var rInvalidChar in Path.GetInvalidFileNameChars())
-        //        {
-        //            rBuilder.Replace(rInvalidChar.ToString(), string.Empty);
-        //        }
-        //        return rBuilder.ToString();
-        //    }
-        //    else
-        //    {
-        //        return string.Empty;
-        //    }
-        //}
+        public static string GetFromBarService(IGetBarcodeService getBarcodeService)
+        {
+            var fullbars = getBarcodeService.Barcodes.Where(x => !string.IsNullOrEmpty(x));
+            if (fullbars.Any())
+            {
+                var bars = fullbars.ToArray();
+                //剔除非法字符
+                StringBuilder rBuilder = new StringBuilder(string.Join("_", bars));
+                foreach (var rInvalidChar in Path.GetInvalidFileNameChars())
+                {
+                    rBuilder.Replace(rInvalidChar.ToString(), string.Empty);
+                }
+                return rBuilder.ToString();
+            }
+            else
+            {
+                return string.Empty;
+            }
+        }
     }
     public class MRec
     {

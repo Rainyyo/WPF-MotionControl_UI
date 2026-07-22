@@ -1383,7 +1383,7 @@ namespace GeneralUI.ViewModels.Dialog
                             _mParam = mainDb.GlobalParams.FirstOrDefault(m => m.Name == "CameraCalib2");
                             if (_mParam != null)
                             {
-                                CameraCalib1 = (_mParam.Value);
+                                CameraCalib2 = (_mParam.Value);
                             }
                             break;
                         default:

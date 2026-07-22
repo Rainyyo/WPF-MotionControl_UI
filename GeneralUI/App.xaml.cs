@@ -94,7 +94,8 @@ namespace GeneralUI
             containerRegistry.RegisterDialog<AddPointDialog, AddPointDialogViewModel>();
             containerRegistry.RegisterDialog<AddBarcodePointDialog, AddBarcodePointDialogViewModel>();
             containerRegistry.RegisterDialog<CameraVisionDialog, CameraVisionDialogViewModel>();
-
+            containerRegistry.RegisterDialog<MessageAlarmDialog, MessageAlarmDialogViewModel>();
+            containerRegistry.RegisterDialog<VisionAlarmDialog, VisionAlarmDialogViewModel>();
 
             containerRegistry.RegisterForNavigation<HomePage, HomePageViewModel>();
             containerRegistry.RegisterForNavigation<AxisJogPage, AxisJogPageViewModel>();

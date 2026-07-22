@@ -39,6 +39,26 @@
                         IsChecked="{Binding IsUseVision}" />
                 </StackPanel>
             </GroupBox>
+            <GroupBox Header="扫码">
+                <StackPanel Orientation="Vertical">
+                    <CheckBox
+                        x:Name="isUseScannerCheckBox"
+                        Margin="5"
+                        VerticalContentAlignment="Center"
+                        Command="{Binding IsUseScannerCMD}"
+                        CommandParameter="{Binding ElementName=isUseScannerCheckBox, Path=IsChecked}"
+                        Content="扫码枪扫码"
+                        IsChecked="{Binding IsUseScanner}" />
+                    <CheckBox
+                        x:Name="isUseCameraCheckBox"
+                        Margin="5"
+                        VerticalContentAlignment="Center"
+                        Command="{Binding IsUseCameraCMD}"
+                        CommandParameter="{Binding ElementName=isUseCameraCheckBox, Path=IsChecked}"
+                        Content="相机扫码"
+                        IsChecked="{Binding IsUseCamera}" />
+                </StackPanel>
+            </GroupBox>
             <GroupBox Header="轴/速度">
                 <StackPanel>
                     <StackPanel>

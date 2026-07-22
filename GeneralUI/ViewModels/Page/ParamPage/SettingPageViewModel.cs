@@ -51,8 +51,18 @@ namespace GeneralUI.ViewModels.Page.ParamPage
             get { return curHand; }
             set { SetProperty(ref curHand, value); }
         }
-
-
+        private bool isUseScanner;
+        public bool IsUseScanner
+        {
+            get { return isUseScanner; }
+            set { SetProperty(ref isUseScanner, value); }
+        }
+        private bool isUseCamera;
+        public bool IsUseCamera
+        {
+            get { return isUseCamera; }
+            set { SetProperty(ref isUseCamera, value); }
+        }
         private bool isSimulate;
         public bool IsSimulate
         {
@@ -171,6 +181,37 @@ namespace GeneralUI.ViewModels.Page.ParamPage
         }
         #endregion
         #region 方法绑定
+        private DelegateCommand<object> _isUseCameraCMD;
+        public DelegateCommand<object> IsUseCameraCMD => _isUseCameraCMD ??= new DelegateCommand<object>((param) =>
+        {
+            if (param is bool r)
+            {
+                using var mdb = containerProvider.Resolve<MainDbContext>();
+                var _mParam = mdb.GlobalParams.FirstOrDefault(m => m.Name == "IsUseCamera");
+                if (_mParam != null)
+                {
+                    _mParam.Value = r.ToString();
+                    mdb.SaveChanges();
+                }
+            }
+
+        });
+                
+        private DelegateCommand<object> _isUseScannerCMD;
+        public DelegateCommand<object> IsUseScannerCMD => _isUseScannerCMD ??= new DelegateCommand<object>((param) =>
+        {
+            if (param is bool r)
+            {
+                using var mdb = containerProvider.Resolve<MainDbContext>();
+                var _mParam = mdb.GlobalParams.FirstOrDefault(m => m.Name == "IsUseScanner");
+                if (_mParam != null)
+                {
+                    _mParam.Value = r.ToString();
+                    mdb.SaveChanges();
+                }
+            }
+
+        });
         private DelegateCommand _SelectionChangedCommand;
         public DelegateCommand SelectionChangedCommand => _SelectionChangedCommand ??= new DelegateCommand(() =>
         {
@@ -751,6 +792,55 @@ namespace GeneralUI.ViewModels.Page.ParamPage
                         Hand = handIndex
                     });
                 }
+                _mParam = mdb.Params.FirstOrDefault(m => m.Name == "IsUseScanner" && m.Hand == 0);
+                if (_mParam != null)
+                {
+                    IsUseScanner =Convert.ToBoolean ( _mParam.Value);
+                }
+                else
+                {
+                    IsUseScanner = false;
+                    mdb.Params.Add(new Param
+                    {
+                        Name = "IsUseScanner",
+                        Value = IsUseScanner.ToString(),
+                        Type = typeof(bool).Name,
+                        Hand = 0,
+                    });
+                }
+                _mParam = mdb.Params.FirstOrDefault(m => m.Name == "IsUseScanner" && m.Hand == 0);
+                if (_mParam != null)
+                {
+                    IsUseScanner = Convert.ToBoolean(_mParam.Value);
+                }
+                else
+                {
+                    IsUseScanner = false;
+                    mdb.Params.Add(new Param
+                    {
+                        Name = "IsUseScanner",
+                        Value = IsUseScanner.ToString(),
+                        Type = typeof(bool).Name,
+                        Hand = 0,
+                    });
+                }
+                _mParam = mdb.Params.FirstOrDefault(m => m.Name == "IsUseCamera" && m.Hand == 0);
+                if (_mParam != null)
+                {
+                    IsUseCamera = Convert.ToBoolean(_mParam.Value);
+                }
+                else
+                {
+                    IsUseCamera = false;
+                    mdb.Params.Add(new Param
+                    {
+                        Name = "IsUseCamera",
+                        Value = IsUseCamera.ToString(),
+                        Type = typeof(bool).Name,
+                        Hand = 0,
+                    });
+                }
+                
                 if (mdb.ChangeTracker.HasChanges())
                 {
                     mdb.SaveChanges();

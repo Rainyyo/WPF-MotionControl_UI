@@ -322,8 +322,9 @@ namespace GeneralUI.ViewModels.Page.CameraPage
             }
             catch (Exception ex)
             {
-                logger.Error(ex);
-                MessageBox.Show(ex.Message, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                var msg = $"捕获异常{ex.Message}\r\n内部异常: {ex.InnerException.Message}";
+                logger.Error(msg);
+                MessageBox.Show(msg, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
         void ExecuteSetScriptNameCommand(object obj)
@@ -545,8 +546,9 @@ namespace GeneralUI.ViewModels.Page.CameraPage
                     }
                     catch (Exception ex)
                     {
-                        logger.Error(ex);
-                        MessageBox.Show(ex.Message, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                        var msg = $"捕获异常{ex.Message}\r\n内部异常: {ex.InnerException.Message}";
+                        logger.Error(msg);
+                        MessageBox.Show(msg, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
                     }
                     LoadPointFromDb(SelectedLineNumer, handIndex);
                 }
@@ -637,11 +639,9 @@ namespace GeneralUI.ViewModels.Page.CameraPage
                 }
                 catch (Exception ex)
                 {
-                     var innerEx = ex.InnerException;
-
-                    logger.Error(ex);
-                    MessageBox.Show($"捕获异常{ex.Message}\r\n内部异常: { innerEx.Message}"
-                    , "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                    var msg= $"捕获异常{ex.Message}\r\n内部异常: {ex.InnerException.Message}";
+                    logger.Error(msg);
+                    MessageBox.Show(msg, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
                 LoadPointFromDb(SelectedLineNumer, handIndex);
                 aggregator.SendMessage("UpdateDispMap", "Run");
@@ -693,8 +693,9 @@ namespace GeneralUI.ViewModels.Page.CameraPage
                 }
                 catch (Exception ex)
                 {
-                    logger.Error(ex);
-                    MessageBox.Show(ex.Message, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                    var msg = $"捕获异常{ex.Message}\r\n内部异常: {ex.InnerException.Message}";
+                    logger.Error(msg);
+                    MessageBox.Show(msg, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
                 LoadPointFromDb(SelectedLineNumer, handIndex);
                 aggregator.SendMessage("UpdateDispMap", "Run");
@@ -722,8 +723,9 @@ namespace GeneralUI.ViewModels.Page.CameraPage
                     }
                     catch (Exception ex)
                     {
-                        logger.Error(ex);
-                        MessageBox.Show(ex.Message, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                        var msg = $"捕获异常{ex.Message}\r\n内部异常: {ex.InnerException.Message}";
+                        logger.Error(msg);
+                        MessageBox.Show(msg, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
                     }
                 }
             }
@@ -792,8 +794,9 @@ namespace GeneralUI.ViewModels.Page.CameraPage
             }
             catch (Exception ex)
             {
-                logger.Error(ex);
-                MessageBox.Show(ex.Message, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                var msg = $"捕获异常{ex.Message}\r\n内部异常: {ex.InnerException.Message}";
+                logger.Error(msg);
+                MessageBox.Show(msg, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
         void ExecuteTeachPointCommand(object obj)
@@ -895,8 +898,9 @@ namespace GeneralUI.ViewModels.Page.CameraPage
             }
             catch (Exception ex)
             {
-                logger.Error(ex);
-                MessageBox.Show(ex.Message, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                var msg = $"捕获异常{ex.Message}\r\n内部异常: {ex.InnerException.Message}";
+                logger.Error(msg);
+                MessageBox.Show(msg, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
             }
 
         }
@@ -920,8 +924,9 @@ namespace GeneralUI.ViewModels.Page.CameraPage
                     }
                     catch (Exception ex)
                     {
-                        logger.Error(ex);
-                        MessageBox.Show(ex.Message, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                        var msg = $"捕获异常{ex.Message}\r\n内部异常: {ex.InnerException.Message}";
+                        logger.Error(msg);
+                        MessageBox.Show(msg, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
                     }
                 }
             }
@@ -962,8 +967,9 @@ namespace GeneralUI.ViewModels.Page.CameraPage
                     }
                     catch (Exception ex)
                     {
-                        logger.Error(ex);
-                        MessageBox.Show(ex.Message, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                        var msg = $"捕获异常{ex.Message}\r\n内部异常: {ex.InnerException.Message}";
+                        logger.Error(msg);
+                        MessageBox.Show(msg, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
                     }
                     aggregator.SendMessage("UpdateDispMap", "Run");
                 }
@@ -994,8 +1000,9 @@ namespace GeneralUI.ViewModels.Page.CameraPage
                     }
                     catch (Exception ex)
                     {
-                        logger.Error(ex);
-                        MessageBox.Show(ex.Message, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                        var msg = $"捕获异常{ex.Message}\r\n内部异常: {ex.InnerException.Message}";
+                        logger.Error(msg);
+                        MessageBox.Show(msg, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
                     }
 
                 }
@@ -1130,8 +1137,9 @@ namespace GeneralUI.ViewModels.Page.CameraPage
             }
             catch (Exception ex)
             {
-                logger.Error(ex);
-                MessageBox.Show(ex.Message, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                var msg = $"捕获异常{ex.Message}\r\n内部异常: {ex.InnerException.Message}";
+                logger.Error(msg);
+                MessageBox.Show(msg, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
         void ExecutePointList1IsUseCheckCommand(object obj)
@@ -1150,8 +1158,9 @@ namespace GeneralUI.ViewModels.Page.CameraPage
                 }
                 catch (Exception ex)
                 {
-                    logger.Error(ex);
-                    MessageBox.Show(ex.Message, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                    var msg = $"捕获异常{ex.Message}\r\n内部异常: {ex.InnerException.Message}";
+                    logger.Error(msg);
+                    MessageBox.Show(msg, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
         }
@@ -1333,8 +1342,9 @@ namespace GeneralUI.ViewModels.Page.CameraPage
             }
             catch (Exception ex)
             {
-                logger.Error(ex);
-                MessageBox.Show(ex.Message, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                var msg = $"捕获异常{ex.Message}\r\n内部异常: {ex.InnerException.Message}";
+                logger.Error(msg);
+                MessageBox.Show(msg, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
             }
 
         }
@@ -1408,7 +1418,9 @@ namespace GeneralUI.ViewModels.Page.CameraPage
                 }
                 catch (Exception ex)
                 {
-                    logger.Error(ex);
+                    var msg = $"捕获异常{ex.Message}\r\n内部异常: {ex.InnerException.Message}";
+                    logger.Error(msg);
+                    MessageBox.Show(msg, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }, "Auth");
         }
@@ -1540,7 +1552,9 @@ namespace GeneralUI.ViewModels.Page.CameraPage
             }
             catch (Exception ex)
             {
-                logger.Error(ex);
+                var msg = $"捕获异常{ex.Message}\r\n内部异常: {ex.InnerException.Message}";
+                logger.Error(msg);
+                MessageBox.Show(msg, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
         private void LoadPointFromDb(int track, int hand)
@@ -1608,7 +1622,9 @@ namespace GeneralUI.ViewModels.Page.CameraPage
             }
             catch (Exception ex)
             {
-                logger.Error(ex);
+                var msg = $"捕获异常{ex.Message}\r\n内部异常: {ex.InnerException.Message}";
+                logger.Error(msg);
+                MessageBox.Show(msg, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
         private void LoadVisionProgramFromDb()
@@ -1632,7 +1648,9 @@ namespace GeneralUI.ViewModels.Page.CameraPage
             }
             catch (Exception ex)
             {
-                logger.Error(ex);
+                var msg = $"捕获异常{ex.Message}\r\n内部异常: {ex.InnerException.Message}";
+                logger.Error(msg);
+                MessageBox.Show(msg, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
         private void ContinueGrab(CancellationToken token)
@@ -1732,8 +1750,9 @@ namespace GeneralUI.ViewModels.Page.CameraPage
             }
             catch (Exception ex)
             {
-                logger.Error(ex);
-                MessageBox.Show(ex.Message, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                var msg = $"捕获异常{ex.Message}\r\n内部异常: {ex.InnerException.Message}";
+                logger.Error(msg);
+                MessageBox.Show(msg, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
         private void JumpAction(CancellationToken token, double tartgetX, double tartgetY, double tartgetZ)
@@ -1794,7 +1813,9 @@ namespace GeneralUI.ViewModels.Page.CameraPage
             }
             catch (Exception ex)
             {
-                logger.Error(ex);
+                var msg = $"捕获异常{ex.Message}\r\n内部异常: {ex.InnerException.Message}";
+                logger.Error(msg);
+                MessageBox.Show(msg, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
         private void GoAction(CancellationToken token, AxisParm axisN, double tartgetN, double speed)
@@ -1838,7 +1859,9 @@ namespace GeneralUI.ViewModels.Page.CameraPage
             }
             catch (Exception ex)
             {
-                logger.Error(ex);
+                var msg = $"捕获异常{ex.Message}\r\n内部异常: {ex.InnerException.Message}";
+                logger.Error(msg);
+                MessageBox.Show(msg, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
             }
 
         }
