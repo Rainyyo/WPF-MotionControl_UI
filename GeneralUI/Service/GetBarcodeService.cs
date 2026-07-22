@@ -34,13 +34,13 @@ namespace GeneralUI.Service
         public string[] Barcodes { get; set; }
         public SampleFlagInfo[] SampleFlagArr { get; set; }
 
-        public string BoardBarcdoe { get; set; }
+        public string BoardBarcode { get; set; }
         #region 功能函数
         public bool GetBarcode(int station)
         {
             try
             {
-                BoardBarcdoe = string.Empty;
+                BoardBarcode = string.Empty;
                 var str = httpRestClient.Execute(new BaseRequest { Method = Method.Get, Route = $"find?position={station}" });
                 str = str.Replace("\"", "");
                 if (str != "Error" && str != "Not Found")
@@ -88,7 +88,7 @@ namespace GeneralUI.Service
                 if (_remoteBarcodeInfo != null)
                     if (_remoteBarcodeInfo.ProductList.Count > 0)
                     {
-                        BoardBarcdoe = _remoteBarcodeInfo.BoardBarcode;
+                        BoardBarcode = _remoteBarcodeInfo.BoardBarcode;
                         Barcodes = new string[_remoteBarcodeInfo.ProductList.Count];
                         SampleFlagArr = new SampleFlagInfo[_remoteBarcodeInfo.ProductList.Count];
                         for (int i = 0; i < Barcodes.Length; i++)
@@ -101,14 +101,14 @@ namespace GeneralUI.Service
                     }
                     else
                     {
-                        BoardBarcdoe = string.Empty;
+                        BoardBarcode = string.Empty;
                         Barcodes = new string[4] { string.Empty, string.Empty, string.Empty, string.Empty };
                         SampleFlagArr = new SampleFlagInfo[4] { new SampleFlagInfo(), new SampleFlagInfo(), new SampleFlagInfo(), new SampleFlagInfo() };
                         return false;
                     }
                 else
                 {
-                    BoardBarcdoe = string.Empty;
+                    BoardBarcode = string.Empty;
                     Barcodes = new string[4] { string.Empty, string.Empty, string.Empty, string.Empty };
                     SampleFlagArr = new SampleFlagInfo[4] { new SampleFlagInfo(), new SampleFlagInfo(), new SampleFlagInfo(), new SampleFlagInfo() };
                     return false;
@@ -116,7 +116,7 @@ namespace GeneralUI.Service
             }
             catch (Exception ex)
             {
-                BoardBarcdoe = string.Empty;
+                BoardBarcode = string.Empty;
                 Barcodes = new string[4] { string.Empty, string.Empty, string.Empty, string.Empty };
                 SampleFlagArr = new SampleFlagInfo[4] { new SampleFlagInfo(), new SampleFlagInfo(), new SampleFlagInfo(), new SampleFlagInfo() };
                 Debug.WriteLine(ex);
@@ -136,7 +136,7 @@ namespace GeneralUI.Service
                     {
                         if (_remoteBarcodeInfo.ProductList.Count > 0)
                         {
-                            BoardBarcdoe = _remoteBarcodeInfo.BoardBarcode;
+                            BoardBarcode = _remoteBarcodeInfo.BoardBarcode;
                             Barcodes = new string[_remoteBarcodeInfo.ProductList.Count];
                             SampleFlagArr = new SampleFlagInfo[_remoteBarcodeInfo.ProductList.Count];
                             for (int i = 0; i < Barcodes.Length; i++)
@@ -147,7 +147,7 @@ namespace GeneralUI.Service
                         }
                         else
                         {
-                            BoardBarcdoe = string.Empty;
+                            BoardBarcode = string.Empty;
                             Barcodes = new string[4] { string.Empty, string.Empty, string.Empty, string.Empty };
                             SampleFlagArr = new SampleFlagInfo[4] { new SampleFlagInfo(), new SampleFlagInfo(), new SampleFlagInfo(), new SampleFlagInfo() };
                         }
@@ -162,7 +162,7 @@ namespace GeneralUI.Service
             }
             catch (Exception ex)
             {
-                BoardBarcdoe = string.Empty;
+                BoardBarcode = string.Empty;
                 Barcodes = new string[4] { string.Empty, string.Empty, string.Empty, string.Empty };
                 SampleFlagArr = new SampleFlagInfo[4] { new SampleFlagInfo(), new SampleFlagInfo(), new SampleFlagInfo(), new SampleFlagInfo() };
                 Debug.WriteLine(ex);
@@ -183,7 +183,7 @@ namespace GeneralUI.Service
                     {
                         if (_remoteBarcodeInfo.ProductList.Count > 0)
                         {
-                            BoardBarcdoe = _remoteBarcodeInfo.BoardBarcode;
+                            BoardBarcode = _remoteBarcodeInfo.BoardBarcode;
                             Barcodes = new string[_remoteBarcodeInfo.ProductList.Count];
                             SampleFlagArr = new SampleFlagInfo[_remoteBarcodeInfo.ProductList.Count];
                             for (int i = 0; i < Barcodes.Length; i++)
@@ -194,7 +194,7 @@ namespace GeneralUI.Service
                         }
                         else
                         {
-                            BoardBarcdoe = string.Empty;
+                            BoardBarcode = string.Empty;
                             Barcodes = new string[4] { string.Empty, string.Empty, string.Empty, string.Empty };
                             SampleFlagArr = new SampleFlagInfo[4] { new SampleFlagInfo(), new SampleFlagInfo(), new SampleFlagInfo(), new SampleFlagInfo() };
                         }
@@ -209,7 +209,7 @@ namespace GeneralUI.Service
             }
             catch (Exception ex)
             {
-                BoardBarcdoe = string.Empty;
+                BoardBarcode = string.Empty;
                 Barcodes = new string[4] { string.Empty, string.Empty, string.Empty, string.Empty };
                 SampleFlagArr = new SampleFlagInfo[4] { new SampleFlagInfo(), new SampleFlagInfo(), new SampleFlagInfo(), new SampleFlagInfo() };
                 logger.Error(ex);

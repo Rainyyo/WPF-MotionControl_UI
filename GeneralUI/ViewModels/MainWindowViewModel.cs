@@ -530,8 +530,12 @@ namespace GeneralUI.ViewModels
                     var defaultHandParam = new AxisParamClass
                     {
                         Hand = HandEnum.Hand1,
+                        Station=1,
                         AbsY = 0.0,
-                        CameraIP = "192.168.100.1"
+                        CameraIP = "192.168.100.1",
+                        UltrasonicSerialPortCOM= "COM1",
+                        ScannerIP="192.168.100.1",
+                        ScannerPort = 3000
                     };
 
                     // 序列化为 JSON 字符串
@@ -556,8 +560,12 @@ namespace GeneralUI.ViewModels
                     var defaultHandParam = new AxisParamClass
                     {
                         Hand = HandEnum.Hand2,
+                        Station = 2,
                         AbsY = 0.0,
-                        CameraIP = "192.168.200.1"
+                        CameraIP = "192.168.101.1",
+                        UltrasonicSerialPortCOM = "COM2",
+                        ScannerIP = "192.168.101.1",
+                        ScannerPort = 3000
                     };
 
                     // 序列化为 JSON 字符串

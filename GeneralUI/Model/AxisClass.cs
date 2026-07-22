@@ -34,5 +34,17 @@ namespace GeneralUI.Model
         /// 相机IP
         /// </summary>
         public string CameraIP { get; set; }
-    }   
+        /// <summary>
+        /// 超声波通讯端口
+        /// </summary>
+        public string UltrasonicSerialPortCOM { get; set; }        
+        /// <summary>
+        /// 扫码枪IP
+        /// </summary>
+        public string ScannerIP { get; set; }
+        /// <summary>
+        /// 扫码枪端口
+        /// </summary>
+        public int ScannerPort { get; set; }
+    }  
 }

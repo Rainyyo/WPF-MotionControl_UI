@@ -66,7 +66,7 @@ namespace GeneralUI.Model
         private static Logger logger = LogManager.GetLogger("logmain");
         [DllImport("halcon.dll")]
         public static extern void HIOCancelDraw();//退出画操作时，调用此函数
-        public static string LazerScript(string ip, string cmdstr, int port = 13000, bool isReceive = false)
+        public static string ScannerTcpClient(string ip, string cmdstr, int port = 13000, bool isReceive = false)
         {
             try
             {
