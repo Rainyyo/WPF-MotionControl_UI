@@ -164,19 +164,19 @@ namespace GeneralUI.ViewModels
                         try
                         {
                             {
-                                int pls = servoModbus.ReadInovance(1);
+                                int pls = servoModbus.ReadInovance(HandParam1.Station);
                                 var _leftDelta = JsonConvert.DeserializeObject<MPoint>(LeftDelta.ToString());
-                                GTSCard.AxisPosSet(axisCardService.A2, pls * axisCardService.A2.Equiv - HandParam2.AbsY + _leftDelta.Y);
-                                GTSCard.AxisEncSet(axisCardService.A2, pls * axisCardService.A2.Equiv - HandParam2.AbsY + _leftDelta.Y);
+                                GTSCard.AxisPosSet(axisCardService.A2, pls * axisCardService.A2.Equiv - HandParam1.AbsY + _leftDelta.Y);
+                                GTSCard.AxisEncSet(axisCardService.A2, pls * axisCardService.A2.Equiv - HandParam1.AbsY + _leftDelta.Y);
 
                                 GTSCard.AxisSynchAxisPos(axisCardService.A2);
                                 GTSCard.SetSoftLimit(axisCardService.A2);
                             }
                             {
-                                int pls = servoModbus.ReadInovance(2);
+                                int pls = servoModbus.ReadInovance(HandParam2.Station);
                                 var _rightDelta = JsonConvert.DeserializeObject<MPoint>(RightDelta.ToString());
-                                GTSCard.AxisPosSet(axisCardService.A6, pls * axisCardService.A6.Equiv - HandParam1.AbsY + _rightDelta.Y);
-                                GTSCard.AxisEncSet(axisCardService.A6, pls * axisCardService.A6.Equiv - HandParam1.AbsY + _rightDelta.Y);
+                                GTSCard.AxisPosSet(axisCardService.A6, pls * axisCardService.A6.Equiv - HandParam2.AbsY + _rightDelta.Y);
+                                GTSCard.AxisEncSet(axisCardService.A6, pls * axisCardService.A6.Equiv - HandParam2.AbsY + _rightDelta.Y);
 
 
                                 GTSCard.AxisSynchAxisPos(axisCardService.A6);

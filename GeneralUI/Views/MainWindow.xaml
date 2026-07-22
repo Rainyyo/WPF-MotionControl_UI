@@ -163,33 +163,6 @@
                             Text="{Binding Version, StringFormat=v{0}}" />
                     </TextBlock>
                 </Border>
-                <!--<TextBlock
-                    Grid.Column="0"
-                    Margin="16,0,0,0"
-                    VerticalAlignment="Center"
-                    FontSize="14"
-                    FontWeight="SemiBold"
-                    Foreground="White">
-                    <TextBlock.Text>
-                        <MultiBinding StringFormat="{}{0} v{1} ">
-                            <Binding Path="Title" />
-                            <Binding Path="Version" />
-                        </MultiBinding>
-                    </TextBlock.Text>
-                </TextBlock>-->
-                <!--<TextBlock
-                    Grid.Column="1"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    FontSize="14"
-                    FontWeight="SemiBold"
-                    Foreground="White">
-                    <TextBlock.Text>
-                        <MultiBinding StringFormat="当前料号：{0} ">
-                            <Binding Path="CurPartNum" />
-                        </MultiBinding>
-                    </TextBlock.Text>
-                </TextBlock>-->
                 <StackPanel
                     Grid.Column="1"
                     HorizontalAlignment="Center"

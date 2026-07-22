@@ -242,7 +242,7 @@ namespace GeneralUI.Service
         #region 构造函数
         public GetBarcodeHttpService()
         {
-            var connectionString = ConfigurationManager.ConnectionStrings["BarcodeApiUrl"].ConnectionString;
+            var connectionString = ConfigurationManager.ConnectionStrings["GeneralUI.Settings.BarcodeApiUrl"].ConnectionString;
             Barcodes = new string[4] { string.Empty, string.Empty, string.Empty, string.Empty };
             SampleFlagArr = new SampleFlagInfo[4] { new SampleFlagInfo(), new SampleFlagInfo(), new SampleFlagInfo(), new SampleFlagInfo() };
             httpRestClient = new HttpRestClient(connectionString);

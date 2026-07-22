@@ -851,7 +851,7 @@ namespace GeneralUI.ViewModels.Page.CameraPage
         public CameraCalibPageViewModel(IContainerProvider _containerProvider) : base(_containerProvider)
         {
             axisCardService = containerProvider.Resolve<IAxisCardService>("GTSCard");
-            drawROI = containerProvider.Resolve<IDrawROI>("DrawROI_Region2");
+            drawROI = containerProvider.Resolve<IDrawROI>("CameraCalibDrawROI_Region");
             leftCamera = containerProvider.Resolve<IHIKCameraService>("LeftCamera");
             rightCamera = containerProvider.Resolve<IHIKCameraService>("RightCamera");
             NormalPointList1 = new ObservableCollection<AxisNormalPointDisp>();

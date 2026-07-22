@@ -10,12 +10,13 @@
     xmlns:mclass="clr-namespace:GeneralUI.Model"
     xmlns:sys="clr-namespace:System;assembly=mscorlib"
     xmlns:sysclass="clr-namespace:GeneralMotionControlProject.WPF;assembly=GeneralMotionControlProject.WPF"
-    d:DesignHeight="450"
+    d:DesignHeight="850"
     d:DesignWidth="800"
     mc:Ignorable="d">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition />
+            <RowDefinition Height="auto" />
             <RowDefinition Height="auto" />
         </Grid.RowDefinitions>
         <WrapPanel>
@@ -438,8 +439,97 @@
                 </StackPanel>
             </GroupBox>
         </WrapPanel>
+        <Grid Grid.Row="1" Visibility="{Binding CurRole, Converter={StaticResource Role2VisibilityConverter}, ConverterParameter={x:Static sysclass:Role.Admin}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <GroupBox Header="机台参数">
+                <StackPanel>
+                    <StackPanel Margin="0,1,0,0" Orientation="Horizontal">
+                        <TextBlock
+                            Width="85"
+                            VerticalAlignment="Center"
+                            Text="相机IP：" />
+                        <TextBox Width="180" Text="{Binding CameraIP}" />
+                    </StackPanel>
+                    <StackPanel Margin="0,1,0,0" Orientation="Horizontal">
+                        <TextBlock
+                            Width="85"
+                            VerticalAlignment="Center"
+                            Text="超声波串口：" />
+                        <TextBox Width="180" Text="{Binding UltrasonicSerialPortCOM}" />
+                    </StackPanel>
+                    <StackPanel Margin="0,1,0,0" Orientation="Horizontal">
+                        <TextBlock
+                            Width="85"
+                            VerticalAlignment="Center"
+                            Text="PLC_IP：" />
+                        <TextBox Width="180" Text="{Binding PlcIp}" />
+                    </StackPanel>
+                    <StackPanel Margin="0,1,0,0" Orientation="Horizontal">
+                        <TextBlock
+                            Width="85"
+                            VerticalAlignment="Center"
+                            Text="Y轴驱动器端口：" />
+                        <TextBox Width="180" Text="{Binding ServoAbsCOM}" />
+                    </StackPanel>
+                    <StackPanel Margin="0,1,0,0" Orientation="Horizontal">
+                        <TextBlock
+                            Width="85"
+                            VerticalAlignment="Center"
+                            Text="Y轴站号：" />
+                        <TextBox Width="180" Text="{Binding Station}" />
+                    </StackPanel>
+                    <StackPanel Margin="0,1,0,0" Orientation="Horizontal">
+                        <TextBlock
+                            Width="85"
+                            VerticalAlignment="Center"
+                            Text="Y零点:" />
+                        <TextBox
+                            Width="60"
+                            VerticalAlignment="Center"
+                            IsReadOnly="True"
+                            Text="{Binding YAbs}" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            Style="{StaticResource ParamUnitTextBlockStyle}"
+                            Text="mm" />
+                        <Button
+                            Height="24"
+                            VerticalAlignment="Center"
+                            Command="{Binding GetAbsCommand}"
+                            CommandParameter="Get"
+                            Content="Get" />
+                    </StackPanel>
+                    <StackPanel Margin="0,1,0,0" Orientation="Horizontal">
+                        <TextBlock
+                            Width="85"
+                            VerticalAlignment="Center"
+                            Text="扫码枪IP：" />
+                        <TextBox Width="180" Text="{Binding ScannerIP}" />
+                    </StackPanel>
+                    <StackPanel Margin="0,1,0,0" Orientation="Horizontal">
+                        <TextBlock
+                            Width="85"
+                            VerticalAlignment="Center"
+                            Text="扫码枪端口：" />
+                        <TextBox Width="180" Text="{Binding ScannerPort}" />
+                    </StackPanel>
+                    <StackPanel>
+                        <Button
+                            HorizontalAlignment="Right"
+                            Background="#24749F"
+                            Command="{Binding CMD}"
+                            CommandParameter="保存"
+                            Content="保存" />
+                    </StackPanel>
+                </StackPanel>
+            </GroupBox>
+        </Grid>
+
         <StackPanel
-            Grid.Row="1"
+            Grid.Row="2"
             HorizontalAlignment="Right"
             Orientation="Horizontal">
             <Label Content="手系选择" />

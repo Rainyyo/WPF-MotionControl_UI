@@ -25,7 +25,7 @@ namespace GeneralUI.Model
         /// <summary>
         /// 站号
         /// </summary>
-        public double Station { get; set; }
+        public byte Station { get; set; }
         /// <summary>
         /// Y轴绝对值
         /// </summary>

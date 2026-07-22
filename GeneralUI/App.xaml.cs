@@ -79,9 +79,15 @@ namespace GeneralUI
 
             containerRegistry.RegisterSingleton<IPLCService, PLCService>("PLC");
             containerRegistry.RegisterSingleton<IServoModbusService, ServoModbusService>("ServoModbus");
-            containerRegistry.RegisterSingleton<IAxisCardService, AxisCardService>("GTSCard");
+            containerRegistry.RegisterSingleton<IGetBarcodeService, GetBarcodeHttpService>();
+            containerRegistry.RegisterSingleton<IAxisCardService, AxisCardService>("GTSCard")
+                ;
             containerRegistry.RegisterSingleton<IHIKCameraService, HIKCameraService>("LeftCamera");
             containerRegistry.RegisterSingleton<IHIKCameraService, HIKCameraService>("RightCamera");
+
+            containerRegistry.RegisterSingleton<IUltrasonicService, UltrasonicBransonN01Service>("leftUltrasonic");
+            containerRegistry.RegisterSingleton<IUltrasonicService, UltrasonicBransonN01Service>("rightUltrasonic");
+
             containerRegistry.RegisterSingleton<IUltrasonicService, UltrasonicBransonN01Service>("leftUltrasonic");
             containerRegistry.RegisterSingleton<IUltrasonicService, UltrasonicBransonN01Service>("rightUltrasonic");
 

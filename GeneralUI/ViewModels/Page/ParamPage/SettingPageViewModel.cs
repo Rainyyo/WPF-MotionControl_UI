@@ -32,7 +32,9 @@ namespace GeneralUI.ViewModels.Page.ParamPage
     public class SettingPageViewModel : NavigationViewModel
     {
         private readonly IAxisCardService axisCardService;
+        private readonly IServoModbusService servoModbus;
         private readonly IAuthnAndAuthzService _authnAndAuthzService;
+
         int handIndex = 0;
         private Logger logger = LogManager.GetLogger("logmodel1");
         private string PointInit = string.Empty;
@@ -179,6 +181,49 @@ namespace GeneralUI.ViewModels.Page.ParamPage
             get { return confirmPassword; }
             set { SetProperty(ref confirmPassword, value); }
         }
+
+        private string cameraIP;
+        public string CameraIP
+        {
+            get { return cameraIP; }
+            set { SetProperty(ref cameraIP, value); }
+        }
+        private string ultrasonicSerialPortCOM;
+        public string UltrasonicSerialPortCOM
+        {
+            get { return ultrasonicSerialPortCOM; }
+            set { SetProperty(ref ultrasonicSerialPortCOM, value); }
+        }
+        private string plcIp;
+        public string PlcIp
+        {
+            get { return plcIp; }
+            set { SetProperty(ref plcIp, value); }
+        }
+        private string servoAbsCOM;
+        public string ServoAbsCOM
+        {
+            get { return servoAbsCOM; }
+            set { SetProperty(ref servoAbsCOM, value); }
+        }
+        private byte station;
+        public byte Station
+        {
+            get { return station; }
+            set { SetProperty(ref station, value); }
+        }
+        private string scannerIP;
+        public string ScannerIP
+        {
+            get { return scannerIP; }
+            set { SetProperty(ref scannerIP, value); }
+        }
+        private int scannerPort;
+        public int ScannerPort
+        {
+            get { return scannerPort; }
+            set { SetProperty(ref scannerPort, value); }
+        }
         #endregion
         #region 方法绑定
         private DelegateCommand<object> _isUseCameraCMD;
@@ -196,7 +241,7 @@ namespace GeneralUI.ViewModels.Page.ParamPage
             }
 
         });
-                
+
         private DelegateCommand<object> _isUseScannerCMD;
         public DelegateCommand<object> IsUseScannerCMD => _isUseScannerCMD ??= new DelegateCommand<object>((param) =>
         {
@@ -553,6 +598,74 @@ namespace GeneralUI.ViewModels.Page.ParamPage
                 }
             }
         });
+
+        private DelegateCommand<object> cmd;
+        public DelegateCommand<object> CMD => cmd ??= new DelegateCommand<object>((param) =>
+        {
+            switch (param.ToString())
+            {
+                case "Get":
+                    if (MessageBox.Show($"确定更新吗？", "确认", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+                    {
+                        try
+                        {
+                            int pls = servoModbus.ReadInovance((byte)(handIndex == 0 ? 1 : 2));
+                            var pos = Math.Round(pls * axisY.Equiv, 3);
+                            GTSCard.AxisPosSet(axisY, 0);
+                            GTSCard.AxisEncSet(axisY, 0);
+                            YAbs = pos;
+                        }
+                        catch (Exception ex)
+                        {
+                            logger.Error(ex);
+                            MessageBox.Show(ex.Message, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                        }
+                    }
+                    break;
+                case "保存":
+                    if (MessageBox.Show($"确认保存参数吗？", "确认", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+                    {
+                        using var mdb = containerProvider.Resolve<MainDbContext>();
+                        var _mParam = mdb.GlobalParams.FirstOrDefault(m => m.Name == CurHand.GetEnumDescription());
+                        if (_mParam != null)
+                        {
+                            var _param = new AxisParamClass
+                            {
+                                Hand = CurHand,
+                                CameraIP = CameraIP,
+                                UltrasonicSerialPortCOM = UltrasonicSerialPortCOM,
+                                Station = Station,
+                                AbsY = YAbs,
+                                ScannerIP = ScannerIP,
+                                ScannerPort = ScannerPort
+                            };
+                            // 序列化为 JSON 字符串
+                            string jsonValue = JsonConvert.SerializeObject(_param);
+                            _mParam.Value = jsonValue;
+                        }
+                        _mParam = mdb.GlobalParams.FirstOrDefault(m => m.Name == PlcIp);
+                        if (_mParam != null)
+                        {
+                            _mParam.Value = PlcIp;
+                        }
+                        _mParam = mdb.GlobalParams.FirstOrDefault(m => m.Name == ServoAbsCOM);
+                        if (_mParam != null)
+                        {
+                            _mParam.Value = ServoAbsCOM;
+                        }
+                        if (mdb.ChangeTracker.HasChanges())
+                        {
+                            mdb.SaveChanges();
+                            MessageBox.Show("保存成功");
+                        }
+                    }
+                    break;
+                default:
+                    // TODO: 默认处理
+                    break;
+            }
+
+        });
         #endregion
         #region 导航
         public override void OnNavigatedFrom(NavigationContext navigationContext)
@@ -575,6 +688,7 @@ namespace GeneralUI.ViewModels.Page.ParamPage
         public SettingPageViewModel(IContainerProvider containerProvider) : base(containerProvider)
         {
             axisCardService = containerProvider.Resolve<IAxisCardService>("GTSCard");
+            servoModbus = containerProvider.Resolve<IServoModbusService>("ServoModbus");
             _authnAndAuthzService = containerProvider.Resolve<IAuthnAndAuthzService>();
             NormalPointList1 = new ObservableCollection<AxisNormalPointDisp>();
         }
@@ -795,7 +909,7 @@ namespace GeneralUI.ViewModels.Page.ParamPage
                 _mParam = mdb.Params.FirstOrDefault(m => m.Name == "IsUseScanner" && m.Hand == 0);
                 if (_mParam != null)
                 {
-                    IsUseScanner =Convert.ToBoolean ( _mParam.Value);
+                    IsUseScanner = Convert.ToBoolean(_mParam.Value);
                 }
                 else
                 {
@@ -840,7 +954,7 @@ namespace GeneralUI.ViewModels.Page.ParamPage
                         Hand = 0,
                     });
                 }
-                
+
                 if (mdb.ChangeTracker.HasChanges())
                 {
                     mdb.SaveChanges();
@@ -952,6 +1066,27 @@ namespace GeneralUI.ViewModels.Page.ParamPage
                         Type = typeof(int).Name,
                         Remark = "报警确认密码"
                     });
+                }
+                _mParam = mdb.GlobalParams.FirstOrDefault(m => m.Name == "PlcIp");
+                if (_mParam != null)
+                {
+                    plcIp = (_mParam.Value);
+                }
+                _mParam = mdb.GlobalParams.FirstOrDefault(m => m.Name == "ServoAbsCOM");
+                if (_mParam != null)
+                {
+                    ServoAbsCOM = (_mParam.Value);
+                }
+                _mParam = mdb.GlobalParams.FirstOrDefault(m => m.Name == CurHand.GetEnumDescription());
+                if (_mParam != null)
+                {
+                    var json = JsonConvert.DeserializeObject<AxisParamClass>(_mParam.Value);
+                    Station = json.Station;
+                    YAbs=json.AbsY;
+                    CameraIP=json.CameraIP;
+                    UltrasonicSerialPortCOM=json.UltrasonicSerialPortCOM;
+                    ScannerIP=json.ScannerIP;
+                    ScannerPort=json.ScannerPort;
                 }
                 if (mdb.ChangeTracker.HasChanges())
                 {

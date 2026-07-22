@@ -31,6 +31,7 @@
             HorizontalAlignment="Right"
             VerticalAlignment="Bottom"
             d:Text="程序步:0"
+            FontWeight="Bold"
             Text="{Binding StepNumShow, StringFormat=程序步:{0}}" />
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>

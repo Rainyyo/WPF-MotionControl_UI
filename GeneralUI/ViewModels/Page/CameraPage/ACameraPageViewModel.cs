@@ -40,7 +40,7 @@ namespace GeneralUI.ViewModels.Page.CameraPage
             {
                 _regionManager.Regions["VisionProgramsRegion"].RequestNavigate("VisionProgramPage");
                 _regionManager.Regions["TechFlyPointRegion"].RequestNavigate("TechFlyPointPage");
-                _regionManager.Regions["FindBarcodePageRegion"].RequestNavigate("BarcodePage");
+                //_regionManager.Regions["FindBarcodePageRegion"].RequestNavigate("BarcodePage");
                 _regionManager.Regions["CameraCalibPageRegion"].RequestNavigate("CameraCalibPage");
             }), System.Windows.Threading.DispatcherPriority.Loaded);
         }
