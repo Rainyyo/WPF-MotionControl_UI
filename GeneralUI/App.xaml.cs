@@ -77,7 +77,7 @@ namespace GeneralUI
             containerRegistry.RegisterSingleton<IDrawROI, DrawROI>("BarcodeDrawROI_Region");
          
 
-            containerRegistry.RegisterSingleton<IPLCService, PLCService>("PLC");
+            containerRegistry.RegisterSingleton<Service.IPLCService, PLCService>("PLC");
             containerRegistry.RegisterSingleton<IServoModbusService, ServoModbusService>("ServoModbus");
             containerRegistry.RegisterSingleton<IGetBarcodeService, GetBarcodeHttpService>();
             containerRegistry.RegisterSingleton<IAxisCardService, AxisCardService>("GTSCard")

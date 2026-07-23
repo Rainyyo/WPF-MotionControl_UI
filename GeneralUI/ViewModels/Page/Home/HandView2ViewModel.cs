@@ -1,4 +1,5 @@
 ﻿using GeneralMotionControlProject.Axis;
+using GeneralMotionControlProject.Axis.googoltech;
 using GeneralMotionControlProject.Axis.googoltech.GTS;
 using GeneralMotionControlProject.Common.Services;
 using GeneralMotionControlProject.Vision.Models;
@@ -11,8 +12,10 @@ using GeneralUI.Service;
 using HalconDotNet;
 using Newtonsoft.Json;
 using NLog;
+using Prism.Commands;
 using Prism.Ioc;
 using Prism.Regions;
+using Prism.Services.Dialogs;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -107,6 +110,10 @@ namespace GeneralUI.ViewModels.Page.Home
         /// hand2运动完成后到初始位标识
         /// </summary>
         bool XYfinishInitPoint_r = false;
+        /// <summary>
+        /// hand1原点标识
+        /// </summary>
+        bool X1Home = false; bool start2 = false;
 
         bool isGrabing = false;
         int calcToken = 0, otherFinishCount = 0;
@@ -203,9 +210,13 @@ namespace GeneralUI.ViewModels.Page.Home
                 axisY = gTSCard.A6;
                 axisY1 = gTSCard.A2;
 
+                上大气缸复位 = 5;
+                上大气缸置位 = 4;
+                下气缸复位 = 7;
+                焊接机报警信号 = 12;
 
                 LoadGlobalParams();
-                LoadParamFromDB(1); 
+                LoadParamFromDB(1);
                 LoadCameraParam();
 
                 BransonN01Config bransonConfig = new BransonN01Config()
@@ -218,7 +229,6 @@ namespace GeneralUI.ViewModels.Page.Home
                 ultrasonicService.Open(JsonConvert.SerializeObject(bransonConfig));
                 ultrasonicService.RxDataInd = SerialPort_RxDataInd;
             }
-
         }
         #endregion
         public HandView2ViewModel(IContainerProvider _containerProvider) : base(_containerProvider)
@@ -230,9 +240,11 @@ namespace GeneralUI.ViewModels.Page.Home
             getBarcodeService = containerProvider.Resolve<IGetBarcodeService>();
             mVisionFunctions = containerProvider.Resolve<MVisionFunctions>();
 
+            aggregator.ResgiterMessageUI(MessageRecieved, "GlobalFlag");
+
             source0 = new CancellationTokenSource();
             CancellationToken token = source0.Token;
-            //Task.Run(() => Run(token), token);
+            Task.Run(() => Run(token), token);
 
             LoadParamFromDB(1);
             AddMessage("模块2加载完成");
@@ -466,10 +478,933 @@ namespace GeneralUI.ViewModels.Page.Home
                 MessageStr += DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss") + " " + str;
             }
         }
+
+        private void Run(CancellationToken token)
+        {
+            #region 变量
+            bool LeftSafeDoor = false, RightSafeDoor = false;
+            bool leftsafeDoor = false, rightsafeDoor = false;
+            bool AxisLimitOK = true, AxisDangerMove = false, axisLimitOK = true;
+
+            List<XYZPoint> hand1Point = new List<XYZPoint>();
+
+            bool XHomeFinishFlag = false;
+
+            bool weldinghead_ON = false;
+
+            bool weldAlarm = false;
+
+            Queue<XYZPoint> pcsQueue = new Queue<XYZPoint>(); int finishCount = 0; int weldPointsCount = 0;
+            XYZPoint curPoint = new XYZPoint(); bool imageFailDone = false; bool LazerDone = false;
+            bool AxisSafeGap = false;
+            #endregion
+
+            #region 报警输出
+            // 初始化：记录进入循环前的步骤和时刻
+            DateTime _stepStartTime = DateTime.Now;
+            RunStepEnum _lastStep = stepEnum;
+            bool _timeoutTriggered = false;
+            // 在循环开始前
+            _stepStartTime = DateTime.Now;
+            _lastStep = stepEnum;
+
+            var monitors = new List<MonitorAlarm>
+            {
+                 new MonitorAlarm
+                {
+                    Step=RunStepEnum.one06_1,
+                    AlarmMessage = "复位流程，右上大气缸复位传感器信号异常\n或者轨道和盖板 不在 安全位"
+                },
+                new MonitorAlarm
+                {
+                    Step = RunStepEnum.two02_1,
+                    AlarmMessage = "右上大气缸置位传感器信号异常"
+                },
+                new MonitorAlarm
+                {
+                    Step = RunStepEnum.two09,
+                    AlarmMessage = "焊接动作超时,检查焊接IO信号"
+                },
+                new MonitorAlarm
+                {
+                    Step=RunStepEnum.three01_01,
+                    AlarmMessage = "右上大气缸复位传感器信号异常"
+                }
+            };
+            #endregion
+            while (true)
+            {
+                StepNumShow = stepEnum.ToString();
+
+                #region 变量
+
+
+                #endregion
+
+                if (token.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                if (!pLC.Connected || errLock)//如果PLC没有连接则跳过;如果轴卡没好
+                {
+                    Thread.Sleep(100);
+                    continue;
+                }
+                #region 安全检查
+                weldinghead_ON = !GTSCard.GetDi(axisX.CardNo, (ushort)上大气缸置位) || !GTSCard.GetDi(axisX.CardNo, (ushort)下气缸复位);
+                weldAlarm = GTSCard.GetDi(axisX.CardNo, (ushort)焊接机报警信号);
+                var X44 = pLC.ReadXCoils(36, 10);//十位*8+个位               
+                if (X44 != null)
+                {
+                    leftsafeDoor = X44[0] && X44[1] && X44[2] && X44[7];
+
+                    rightsafeDoor = X44[3] && X44[4] && X44[5] && X44[6];
+                }
+                var a1status = GTSCard.GetAxisStatus(gTSCard.A5);
+                var a2status = GTSCard.GetAxisStatus(gTSCard.A6);
+                var a5status = GTSCard.GetAxisStatus(gTSCard.A1);
+                var a6status = GTSCard.GetAxisStatus(gTSCard.A2);
+                axisLimitOK = !a1status.FlagPosLimit && !a1status.FlagNeglimit && !a2status.FlagPosLimit && !a2status.FlagNeglimit
+                    && !a5status.FlagPosLimit && !a5status.FlagNeglimit && !a6status.FlagPosLimit && !a6status.FlagNeglimit;
+                var axisDangerMove = !weldinghead_ON && (!a5status.FlagMoveEnd || !a6status.FlagMoveEnd);
+                if (LeftSafeDoor != leftsafeDoor)
+                {
+                    AddMessage($"前安全门:{(leftsafeDoor ? "关闭" : "打开")}");
+                    LeftSafeDoor = leftsafeDoor;
+                }
+                if (RightSafeDoor != rightsafeDoor)
+                {
+                    AddMessage($"后安全门:{(rightsafeDoor ? "关闭" : "打开")}");
+                    RightSafeDoor = rightsafeDoor;
+                }
+                if (AxisLimitOK != axisLimitOK)
+                {
+                    if (XHomed && X1Home)
+                    {
+                        AddMessage($"轴极限:{(axisLimitOK ? "正常" : "异常")}");
+                    }
+                    AxisLimitOK = axisLimitOK;
+                }
+                if (AxisDangerMove != axisDangerMove)
+                {
+                    AddMessage($"轴危险移动:{(axisDangerMove ? "发生" : "解除")},weldinghead_ON:{weldinghead_ON},a1status.FlagMoveEnd:{a1status.FlagMoveEnd},a2status.FlagMoveEnd:{a2status.FlagMoveEnd}");
+                    AxisDangerMove = axisDangerMove;
+                }
+                var x1pos = GTSCard.GetEnc(axisX1);
+                var x2pos = GTSCard.GetEnc(axisX);
+                var _axisSafeGap = x2pos - x1pos <= XMinDist && XHomed && X1Home;
+                if (AxisSafeGap != _axisSafeGap)
+                {
+                    AddMessage($"两轴最小距离报警:{(_axisSafeGap ? "发生" : "解除")}");
+                    if (_axisSafeGap)
+                    {
+                        GTSCard.AxisStop(gTSCard.A1, 1);
+                        GTSCard.AxisStop(gTSCard.A2, 1);
+                    }
+                    AxisSafeGap = _axisSafeGap;
+                }
+                // 
+                if (!leftsafeDoor || !rightsafeDoor || !weldinghead_ON)
+                {
+                    //GTSCard.AxisStop(gTSCard.A1, 0);
+                    //GTSCard.AxisStop(gTSCard.A2, 0);
+                }
+
+                //暂停  
+                if (pauseButton || !leftsafeDoor || !rightsafeDoor || (!axisLimitOK && XHomed && X1Home) || _axisSafeGap)//|| weldAlarm|| axisDangerMove
+                {
+                    pLC.WriteMCoil(2560, true);
+                    PauseFlag = true;
+                }
+                else
+                {
+                    if (PauseFlag)
+                    {
+                        if (resetButton)
+                        {
+                            pLC.WriteMCoil(2560, false);
+                            PauseFlag = false;
+                        }
+                    }
+                }
+                //急停 停所有轴
+                if (eMGButton && stepEnum != RunStepEnum.emg)
+                {
+                    stepEnum = RunStepEnum.emg;
+                    ResetAction();
+                    XYfinishInitPoint_r = false;
+                    XYfinishInitPoint = false;
+                    start2 = false;
+
+                    sw.Stop();
+                }
+                #endregion
+                #region 报警弹窗
+
+                // 在每次循环中，检查步骤是否发生变化
+                if (_lastStep != stepEnum && !PauseFlag)
+                {
+                    _stepStartTime = DateTime.Now;   // 步骤切换，重置计时
+                    _lastStep = stepEnum;
+                    _timeoutTriggered = false;
+                }
+                var alarmsInfo = monitors.FirstOrDefault(m => m.Step == stepEnum);
+                if (alarmsInfo != null && !PauseFlag)
+                {
+                    {
+                        // 条件未满足，检查是否超时
+                        if ((DateTime.Now - _stepStartTime).TotalSeconds > TimeOutAlarm)
+                        {
+                            // 防止重复弹窗
+                            if (!_timeoutTriggered)
+                            {
+                                _timeoutTriggered = true;
+                                AddMessage(alarmsInfo.AlarmMessage);
+                                System.Windows.Application.Current.Dispatcher.Invoke(() =>
+                                {
+                                    DialogParameters param = new DialogParameters();
+                                    param.Add("Message", alarmsInfo.AlarmMessage);
+                                    dialogService.Show("MessageAlarmDialog", param, arg =>
+                                    {
+                                        _stepStartTime = DateTime.Now;
+                                        _timeoutTriggered = false;
+                                        AddMessage($"监控项{alarmsInfo.Step}, {alarmsInfo.AlarmMessage} 复位,人工取消弹窗");
+                                    });
+                                });
+                            }
+                        }
+                        else
+                        {
+                            // 条件满足，重置超时标志（可选）
+                            _timeoutTriggered = false;
+                        }
+                    }
+                }
+                #endregion
+
+                try
+                {
+                    //流程步骤
+                    switch (stepEnum)
+                    {
+                        case RunStepEnum.emg:
+                            if (!eMGButton)
+                            {
+                                AddMessage($"{stepEnum} 急停按钮松开，复位按钮按下，按【启动】开始");
+                                stepEnum = RunStepEnum.one;
+                            }
+                            break;
+                        case RunStepEnum.rest:
+
+                            break;
+                        case RunStepEnum.pause:
+
+                            break;
+
+                        #region 启动 回原点 初始位
+
+                        case RunStepEnum.one:
+                            if (!PauseFlag)
+                            {
+                                if (resetButton)
+                                {
+                                    GTSCard.SetDo(axisX.CardNo, 8, 0);//复位超声波焊接机报警
+                                    if (pLC.Connected)//右上气缸复位
+                                    {
+                                        pLC.WriteMCoil(2101, true);
+                                        pLC.WriteMCoil(2100, false);
+                                    }
+                                    stepEnum = RunStepEnum.one01;
+                                }
+                            }
+                            break;
+
+                        case RunStepEnum.one01:
+                            if (!PauseFlag)
+                            {
+                                GTSCard.ClearAlm1(axisX);
+                                GTSCard.ClearAlm1(axisY);
+                                stepEnum = RunStepEnum.one02;
+                            }
+                            break;
+                        case RunStepEnum.one02:
+                            if (!PauseFlag)
+                            {
+                                AddMessage($"{stepEnum} 开励磁,等待2秒。。。右");
+                                //励磁
+                                GTSCard.ServoOn(axisX);
+                                GTSCard.ServoOn(axisY);
+                                sw.Restart();
+                                stepEnum = RunStepEnum.one06;
+                            }
+                            break;
+
+                        case RunStepEnum.one06:
+                            if (!PauseFlag)
+                            {
+                                if (sw.Elapsed.TotalSeconds > 2)
+                                {
+                                    //GTSCard.SetDo(axisX.CardNo, (short)UpperCylinderReset, 1);
+                                    GTSCard.AxisPosSet(axisX, GTSCard.GetEnc(axisX));
+                                    GTSCard.AxisPosSet(axisY, GTSCard.GetEnc(axisY));
+                                    stepEnum = RunStepEnum.one06_1;
+
+                                }
+                            }
+                            break;
+                        case RunStepEnum.one06_1:
+                            if (!PauseFlag)
+                            {
+                                var plc2530 = pLC.ReadMCoils(2530, 1);
+                                if (!GTSCard.GetDi(axisX.CardNo, (ushort)上大气缸复位) && plc2530[0])
+                                {
+                                    source1 = new CancellationTokenSource();
+                                    CancellationToken token1 = source1.Token;
+                                    XHomeFinishFlag = false;
+                                    Task.Run(() => XHome2(token1), token1).ContinueWith(t => XHomeFinishFlag = true);
+                                    stepEnum = RunStepEnum.one07;
+                                }
+                            }
+
+                            break;
+                        case RunStepEnum.one07:
+                            if (!PauseFlag)
+                            {
+                                if (XHomeFinishFlag)
+                                {
+                                    //AddMessage("回零结束");
+                                    AddMessage($"{stepEnum} 已到原点 右");
+                                    stepEnum = RunStepEnum.one08;
+                                }
+                            }
+
+                            break;
+
+                        //回初始位
+                        case RunStepEnum.one08:
+                            if (!PauseFlag)
+                            {
+                                AddMessage($"{stepEnum} 开始回初始位 右");
+                                //GTSCard.SetDo(axisX.CardNo, (short)UpperCylinderReset, 1);
+                                GTSCard.AxisPosMove(ref axisX, rightInitPoint.X, XYRunSpeed / 2);
+                                GTSCard.AxisPosMove(ref axisY, rightInitPoint.Y, XYRunSpeed / 2);
+                                stepEnum = RunStepEnum.one09;
+                            }
+                            break;
+
+                        case RunStepEnum.one09:
+                            if (!PauseFlag)
+                            {
+                                if (GTSCard.AxisPosMoveCheckDone(axisX) && GTSCard.AxisPosMoveCheckDone(axisY))
+                                {
+                                    AddMessage($"{stepEnum} 已到初始位 右");
+                                    XYfinishInitPoint_r = true;
+
+                                    aggregator.SendMessage($"XYfinishInitPoint_r;true", "GlobalFlag");
+
+                                    stepEnum = RunStepEnum.one10;
+                                }
+                            }
+                            else//停轴
+                            {
+                                GTSCard.AxisStop(axisX, 0);
+                                GTSCard.AxisStop(axisY, 0);
+                                stepEnum = RunStepEnum.one08;
+                            }
+
+                            break;
+
+                        case RunStepEnum.one10:
+                            if (!PauseFlag)
+                            {
+                                if (XYfinishInitPoint)
+                                {
+                                    stepEnum = RunStepEnum.one12;
+                                }
+                            }
+
+                            break;
+                        case RunStepEnum.one12:
+                            if (!PauseFlag)
+                            {
+                                //等待右侧给启动命令
+                                if (start2)
+                                {
+                                    start2 = false;
+                                    otherFinishCount = 0;
+                                    //更新界面                                  
+                                    stepEnum = RunStepEnum.two;
+                                }
+                            }
+                            break;
+                        #endregion
+                        #region 运动焊接 
+
+                        case RunStepEnum.two:
+                            if (!PauseFlag)
+                            {
+                                finishCount = 0;
+                                AddMessage($"{stepEnum} 开始加载点位");
+                                pcsQueue.Clear();
+                                using var dbm = containerProvider.Resolve<MDbContext>();
+                                var points = dbm?.XYZPoints?.Where(v => v.Hand == 1);
+                                if (points.Any())
+                                {
+                                    var list = points.OrderBy(x => x.PcsOrderWork).ToList();
+                                    foreach (var _point in list)
+                                    {
+                                        pcsQueue.Enqueue(_point);
+                                    }
+                                    weldPointsCount = points.Where(p => p.IsUse).Count();
+                                    AddMessage($"{stepEnum} 点位加载完成 右共启用 {weldPointsCount} 个点");
+                                    if (weldPointsCount > 0)
+                                    {
+                                        //GTSCard.SetDo(axisX.CardNo, (short)UpperCylinderReset, 0); 
+                                        GTSCard.SetDo(gTSCard.A1.CardNo, 13, 0);//右吹气置位
+                                    }
+                                }
+                                stepEnum = RunStepEnum.two01;
+                            }
+
+                            break;
+                        case RunStepEnum.two01:
+                            if (!PauseFlag)
+                            {
+                                if (pcsQueue.TryPeek(out var _pcs))
+                                {
+                                    curPoint = _pcs;
+                                    stepEnum = RunStepEnum.two02_1;
+                                }
+                                else
+                                {
+                                    stepEnum = RunStepEnum.two03;
+                                }
+                            }
+                            break;
+                        case RunStepEnum.two02_1:
+                            if (!PauseFlag)
+                            {
+                                if ((weldPointsCount <= 0 || (weldPointsCount > 0)) && GTSCard.GetDi(axisX.CardNo, (ushort)上大气缸置位))
+                                {
+                                    stepEnum = RunStepEnum.two02;
+                                }
+                            }
+                            break;
+                        case RunStepEnum.two02:
+                            if (!PauseFlag)
+                            {
+                                GTSCard.AxisPosMove(ref axisX, curPoint.X + curPoint.X1, XYRunSpeed);
+                                GTSCard.AxisPosMove(ref axisY, curPoint.Y + curPoint.Y1, XYRunSpeed);
+                                stepEnum = RunStepEnum.two02_2;
+                            }
+                            break;
+                        case RunStepEnum.two02_2:
+                            if (!PauseFlag)
+                            {
+                                if (GTSCard.AxisPosMoveCheckDone(axisX) && GTSCard.AxisPosMoveCheckDone(axisY))
+                                {
+                                    if (pLC.Connected)//置为左上气缸
+                                    {
+                                        pLC.WriteMCoil(2100, true);
+                                        pLC.WriteMCoil(2101, false);
+                                    }
+                                    stepEnum = RunStepEnum.two02_3;
+                                }
+                            }
+                            else
+                            {
+                                GTSCard.AxisStop(axisX, 0);
+                                GTSCard.AxisStop(axisY, 0);
+                                stepEnum = RunStepEnum.two02_2;
+                            }
+                            break;
+                        case RunStepEnum.two02_3:
+                            if (!PauseFlag)
+                            {
+                                if (weldPointsCount == 0 || !IsUseVision || (IsUseVision && VisionResultList.Count > 0) && GTSCard.GetDi(axisX.CardNo, 0))
+                                {
+                                    stepEnum = RunStepEnum.two03;
+                                }
+                            }
+                            break;
+                        case RunStepEnum.two03:
+                            if (!PauseFlag)
+                            {
+                                if (pcsQueue.TryPeek(out var _pcs))
+                                {
+                                    curPoint = pcsQueue.Dequeue();
+
+                                    stepEnum = RunStepEnum.two04;
+                                }
+                                else
+                                {
+                                    aggregator.SendMessage($"FinishCount2;999", "Run");
+
+                                    stepEnum = RunStepEnum.three;
+                                }
+                            }
+                            break;
+
+                        case RunStepEnum.two04:
+                            if (!PauseFlag)
+                            {
+                                vresult = VResult.Null;
+                                vx1 = 0;
+                                vy1 = 0;
+                                if (curPoint.IsUse)
+                                {
+                                    if (IsUseVision)
+                                    {
+                                        var vp = VisionResultList.FirstOrDefault(p => p.PcsOrder == curPoint.PcsOrder);
+                                        if (vp != null)
+                                        {
+                                            vresult = vp.result;
+                                            if (vp.result == VResult.PASS)
+                                            {
+                                                vx1 = vp.deltaX;
+                                                vy1 = vp.deltaY;
+                                                stepEnum = RunStepEnum.two05;
+                                            }
+                                            else
+                                            {
+                                                imageFailDone = false;
+                                                if (pLC.Connected)
+                                                {
+                                                    pLC.WriteMCoil(2560, true);
+                                                }
+                                                //视觉处理失败的
+                                                System.Windows.Application.Current.Dispatcher.Invoke(new Action(() =>
+                                                {
+                                                    DialogParameters param = new DialogParameters();
+                                                    param.Add("PointName", curPoint.Name);
+                                                    param.Add("Hand", curPoint.Hand);
+                                                    param.Add("PcsOrder", curPoint.PcsOrder);
+                                                    param.Add("Image", vp.r_image.CopyObj(1, -1));
+
+                                                    var strs = vp.r_additional_msg.Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+                                                    string[] str1 = new string[strs.Length];
+                                                    for (int i = 0; i < strs.Length; i++)
+                                                    {
+                                                        str1[i] = mVisionFunctions.FunResutlDictionary.ContainsKey(strs[i]) ? mVisionFunctions.FunResutlDictionary[strs[i]] : "未知错误";
+                                                    }
+
+                                                    AddMessage(vp.r_additional_msg);
+                                                    param.Add("Message", string.Join('\n', str1));
+                                                    dialogService.Show("VisionAlarmDialog", param, arg =>
+                                                    {
+                                                        if (arg.Result == ButtonResult.Yes)
+                                                        {
+                                                            try
+                                                            {
+                                                                using var mdb1 = containerProvider.Resolve<MDbContext>();
+                                                                var row = arg.Parameters.GetValue<HTuple>("row");
+                                                                var column = arg.Parameters.GetValue<HTuple>("column");
+                                                                var visionPcs = mdb1.VisionPoints.FirstOrDefault(v => v.Hand == 1 && v.PcsOrder == curPoint.PcsOrder);
+                                                                if (visionPcs != null)
+                                                                {
+                                                                    HOperatorSet.GenRectangle1(out var rec01, visionPcs.Rec1Row1, visionPcs.Rec1Column1, visionPcs.Rec1Row2, visionPcs.Rec1Column2);
+                                                                    HTuple _calc_qx, _calc_qy;
+                                                                    if (visionPcs.CameraHand == 0)
+                                                                    {
+                                                                        HOperatorSet.AffineTransPoint2d(calibHomMat2D1, row, column, out _calc_qx, out _calc_qy);
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        HOperatorSet.AffineTransPoint2d(calibHomMat2D2, row, column, out _calc_qx, out _calc_qy);
+                                                                    }
+                                                                    var _leftCameraCalib = JsonConvert.DeserializeObject<MPoint>(CameraCalib1);
+                                                                    var _rightCameraCalib = JsonConvert.DeserializeObject<MPoint>(CameraCalib2);
+                                                                    var calibPoint = visionPcs.CameraHand == 0 ? _leftCameraCalib : _rightCameraCalib;
+                                                                    var flypoint = mdb1.FlyGrabPoints.FirstOrDefault(fly => fly.Hand == visionPcs.CameraHand && fly.Kind == visionPcs.ImageKind && fly.Track == visionPcs.Track && fly.PcsOrder == visionPcs.ImagePcsOrder);
+                                                                    if (flypoint != null)
+                                                                    {
+                                                                        var calc_qx = _calc_qx + flypoint.X - calibPoint.X;
+                                                                        var calc_qy = _calc_qy + flypoint.Y - calibPoint.Y;
+                                                                        double deltaX = (curPoint.X - calc_qx.D) * -1;
+                                                                        double deltaY = (curPoint.Y - calc_qy.D) * -1;
+                                                                        vp.r_row = row;
+                                                                        vp.r_column = column;
+                                                                        HOperatorSet.GenRectangle1(out var rec02, vp.r_row - mRec.Height / 2, vp.r_column - mRec.Width / 2, vp.r_row + mRec.Height / 2, vp.r_column + mRec.Width / 2);
+                                                                        CameraGCStyle0 = new Tuple<string, object>("Color", "forest green");
+                                                                        CameraAppendHObject0 = rec02;
+                                                                        HOperatorSet.GenCrossContourXld(out var cross, vp.r_row, vp.r_column, 24, 0);
+                                                                        CameraGCStyle0 = new Tuple<string, object>("Color", "green");
+                                                                        CameraAppendHObject0 = cross;
+                                                                        CameraAppendHMessage0 = new HMsgEntry($"{curPoint.Name}\nΔX:{vp.deltaX:f3}mm\nΔY:{vp.deltaY:f3}mm\nΔR:{vp.deltaAngle:f2}°",
+                                                                            40, 40, "green", "window", "box", "false", 24, "mono", "true", "false");
+
+                                                                        HOperatorSet.TestRegionPoint(rec01, row - mRec.Height / 2, column - mRec.Width / 2, out var isInside1);
+                                                                        HOperatorSet.TestRegionPoint(rec01, row + mRec.Height / 2, column + mRec.Width / 2, out var isInside2);
+
+                                                                        if (Math.Abs(deltaX) > VxyLimit || Math.Abs(deltaY) > VxyLimit || isInside1.I == 0 || isInside2.I == 0)
+                                                                        {
+                                                                            vresult = VResult.Limit;
+                                                                            vx1 = 0;
+                                                                            vy1 = 0;
+                                                                            AddMessage($"手动{curPoint.Name}偏差超限! ΔX={deltaX:f1}mm,ΔY={deltaY:f1}mm,Inside={isInside1.I == 1 && isInside2.I == 1}");
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            AddMessage($"{curPoint.Name}视觉失败，人工确认，继续焊接。");
+                                                                            vresult = VResult.PASS;
+                                                                            vx1 = deltaX;
+                                                                            vy1 = deltaY;
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                            catch (Exception ex)
+                                                            {
+                                                                AddMessage(ex.Message);
+                                                            }
+
+                                                        }
+                                                        else
+                                                        {
+                                                            AddMessage($"{curPoint.Name}视觉失败，人工确认，取消焊接。");
+                                                        }
+                                                        imageFailDone = true;
+                                                    });
+                                                }));
+                                                stepEnum = RunStepEnum.two04_1;
+                                            }
+                                            System.Windows.Application.Current.Dispatcher.Invoke(new Action(() =>
+                                            {
+                                                try
+                                                {
+                                                    CameraImage0 = new HImage(vp.r_image.CopyObj(1, -1));
+                                                    CameraGCStyle0 = new Tuple<string, object>("DrawMode", "margin");
+                                                    CameraGCStyle0 = new Tuple<string, object>("Color", "magenta");
+                                                    CameraAppendHObject0 = vp.r_recScale?.CopyObj(1, -1);
+                                                    if (vp.result == VResult.PASS)
+                                                    {
+                                                        CameraGCStyle0 = new Tuple<string, object>("Color", "cyan");
+                                                        CameraAppendHObject0 = vp.r_region?.CopyObj(1, -1);
+
+                                                        HOperatorSet.GenRectangle1(out var rec02, vp.r_row - mRec.Height / 2, vp.r_column - mRec.Width / 2, vp.r_row + mRec.Height / 2, vp.r_column + mRec.Width / 2);
+                                                        CameraGCStyle0 = new Tuple<string, object>("Color", "forest green");
+                                                        CameraAppendHObject0 = rec02;
+                                                        HOperatorSet.GenCrossContourXld(out var cross, vp.r_row, vp.r_column, 24, 0);
+                                                        CameraGCStyle0 = new Tuple<string, object>("Color", "green");
+                                                        CameraAppendHObject0 = cross;
+                                                        CameraAppendHMessage0 = new HMsgEntry($"{curPoint.Name}\nΔX:{vp.deltaX:f3}mm\nΔY:{vp.deltaY:f3}mm\nΔR:{vp.deltaAngle:f2}°",
+                                                            40, 40, "orange red", "window", "box", "false", 24, "mono", "true", "false");
+                                                    }
+                                                }
+                                                catch { }
+                                            }));
+                                        }
+                                        else
+                                        {
+                                            CameraImage0 = null;
+                                            AddMessage($"{curPoint.Name} 视觉未设置");
+                                            stepEnum = RunStepEnum.two05;
+                                        }
+                                    }
+                                    else
+                                        stepEnum = RunStepEnum.two05;
+                                }
+                                else
+                                {
+                                    stepEnum = RunStepEnum.two05;
+                                }
+                            }
+                            break;
+                        case RunStepEnum.two04_1:
+                            if (!PauseFlag)
+                            {
+                                if (imageFailDone)
+                                {
+                                    imageFailDone = false;
+                                    if (pLC.Connected)
+                                    {
+                                        pLC.WriteMCoil(2560, false);
+                                    }
+                                    stepEnum = RunStepEnum.two05;
+                                }
+                            }
+                            break;
+                        case RunStepEnum.two05:
+                            {
+                                finishCount++;
+                                aggregator.SendMessage($"FinishCount2;{finishCount}", "Run");
+                                stepEnum = RunStepEnum.two06;
+                            }
+                            break;
+                        case RunStepEnum.two06:
+                            if (!PauseFlag)
+                            {
+                                if (finishCount <= otherFinishCount)
+                                {
+                                    #region 准备数据
+                                    List<M1Point> m1PointList = new List<M1Point>();
+                                    var axisZ = gTSCard.A7;
+                                    m1PointList.Add(new M1Point()
+                                    {
+                                        X = curPoint.X + vx1 + curPoint.X1,
+                                        Y = curPoint.Y + vy1 + curPoint.Y1,
+                                        //Y = curPoint.Y + curPoint.Y1,
+                                        Z = GTSCard.GetPos(axisZ),
+                                        Speed = XYRunSpeed,
+                                        Acc = axisX.Acc,
+                                        Type = 0
+                                    });//横移
+                                    #endregion
+                                    GTSCard.SetCrd3D(axisX.CardNo, 2, true, axisX.AxisId, axisY.AxisId, axisZ.AxisId, (XYRunSpeed + 1) / axisX.Equiv / 1000, axisX.Acc * 1.1);
+                                    GTSCard.AxisLnXYMove3D(axisX, axisY, axisZ, m1PointList, 2, 0);
+                                    AddMessage($"{curPoint.Name}:ΔX:{vx1:F3},ΔY:{vy1:F3},气压写入{curPoint.TriggerPressure}");
+                                    pLC.WriteRegisters(4022, new int[] { (int)curPoint.TriggerPressure });
+                                    stepEnum = RunStepEnum.two07;
+                                }
+                            }
+                            break;
+                        case RunStepEnum.two07:
+                            if (!PauseFlag)
+                            {
+                                GTSCard.AxisStartCrd(axisX.CardNo, 2);
+                                stepEnum = RunStepEnum.two08;
+
+                            }
+                            break;
+                        case RunStepEnum.two08:
+                            if (!PauseFlag)
+                            {
+                                if (GTSCard.AxisCheckCrdDone(axisX.CardNo, 2))
+                                {
+                                    int _index = curPoint.ProductIndex < getBarcodeService.Barcodes.Length ? curPoint.ProductIndex : 0;
+                                    var _curBarcode = getBarcodeService.Barcodes[_index];
+                                    var _curName = curPoint.Name;
+                                    var _curLazerDocumentIndex = curPoint.LazerDocumentIndex;
+                                    var _curOperateMoment = DateTime.Now;
+                                    if (curPoint.IsUse && ((IsUseVision && vresult == VResult.PASS) || IsUseVision))
+                                    {
+                                        sw.Restart();
+                                        //AddMessage($"{curPoint.Name}超声波：{(GTSCard.GetDi(axisX.CardNo, 14) ? "准备True" : "准备False")}");
+                                        stepEnum = RunStepEnum.two09;
+                                    }
+                                    else
+                                    {
+                                        if (curPoint.IsUse && (IsUseVision && vresult != VResult.PASS))
+                                        {
+                                            #region 保存CSV
+                                            var _record = new Comparison
+                                            {
+                                                WeldingNumber = 0,
+                                                Time = DateTime.Now.ToString("HH:mm:ss"),
+                                                Date = DateTime.Now.ToString("yyyy/MM/dd"),
+                                                WeldingTime = 0,
+                                                PeakPower = 0,
+                                                ActualEnergy = 0,
+                                                TotalAbsoluteDepth = 0,
+                                                RelativeDepth = 0,
+                                                TotalRelativeDepth = 0,
+                                                TriggerPressure = 0,
+                                                WeldingPressure = 0,
+                                                FrequencyChange = "0",
+                                                SetAmplitudeA = 0,
+                                                SetAmplitudeB = "0",
+                                                ActualSpeed = 0,
+                                                BoardBarcode = getBarcodeService.BoardBarcode,
+                                                Barcode = _curBarcode,
+                                                Name = _curName,
+                                                OperateMoment = _curOperateMoment,
+                                                Hand = 0,
+                                                LazerDocumentIndex = _curLazerDocumentIndex
+                                            };
+                                            Task.Run(() =>
+                                            {
+                                                string dirpath = Path.Combine(DataPath, CurrentPartNum, "Comparison");
+                                                string barstr = MFunc.GetFromBarService(getBarcodeService);
+                                                string fileName = $"{(string.IsNullOrEmpty(barstr) ? "NULL" : barstr)}_{curProductMoment}.csv";
+                                                MFunc.WriteCSV(dirpath, fileName, _record);
+                                            });
+                                            #endregion
+                                            #region 保存MES
+                                            string jsonString = JsonConvert.SerializeObject(_record, Formatting.Indented);
+                                            aggregator.SendMessage(jsonString, "MES2");
+                                            #endregion
+                                        }
+                                        stepEnum = RunStepEnum.two03;
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                GTSCard.AxisStop(axisX.CardNo, 2, 0);//暂停坐标系
+                                stepEnum = RunStepEnum.two07;
+                            }
+                            break;
+
+                        case RunStepEnum.two09:
+                            if (!PauseFlag)
+                            {
+                                if (sw.Elapsed.TotalSeconds >= PreDelay && !GTSCard.GetDi(axisX.CardNo, 4))
+                                {
+                                    int _index = curPoint.ProductIndex < getBarcodeService.Barcodes.Length ? curPoint.ProductIndex : 0;
+                                    curBarcode = getBarcodeService.Barcodes[_index];
+                                    curName = curPoint.Name;
+                                    curOperateMoment = DateTime.Now;
+                                    curLazerDocumentIndex = curPoint.LazerDocumentIndex;
+                                    if (pLC.Connected)
+                                    {
+                                        GTSCard.SetDo(gTSCard.A1.CardNo, 13, 1);//右吹气复位
+                                    }
+                                    sw.Stop();
+                                    if (IsSimulate)
+                                    {
+                                        sw.Restart();
+                                    }
+                                    else
+                                    {
+                                        LazerDone = false;
+                                        ExecuteReadyButtonCommand1.Execute((object)curPoint.LazerDocumentIndex);
+
+                                        Task.Run(() =>
+                                        {
+                                            Stopwatch sw01 = new Stopwatch();
+                                            sw01.Start();
+                                            int stepnum2 = 0;
+                                            double _delayTime = UltrasoundPreDelay;
+                                            while (true)
+                                            {
+                                                switch (stepnum2)
+                                                {
+                                                    case 0:
+                                                        if (sw01.Elapsed.TotalSeconds > _delayTime)
+                                                        {
+                                                            GTSCard.SetDo(axisX.CardNo, 11, 0);
+                                                            stepnum2 = 1;
+                                                            AddMessage($"stepnum2 = 1;{curPoint.Name}调用配方：{curPoint.LazerDocumentIndex}");
+                                                        }
+                                                        break;
+                                                    case 1:
+                                                        if (GTSCard.GetDi(axisX.CardNo, 6))
+                                                        {
+                                                            stepnum2 = 2;
+                                                            AddMessage("stepnum2 = 2");
+                                                        }
+                                                        break;
+                                                    case 2:
+                                                        if (GTSCard.GetDi(axisX.CardNo, 13) && sw01.Elapsed.TotalSeconds > _delayTime)//右焊接机焊接完成信号
+                                                        {
+                                                            GTSCard.SetDo(axisX.CardNo, 11, 1);
+                                                            stepnum2 = 3;
+                                                            AddMessage("stepnum2 = 3");
+                                                        }
+                                                        break;
+                                                    default:
+                                                        break;
+                                                }
+                                                if ((!GTSCard.GetDi(axisX.CardNo, 7) && stepnum2 == 3 && sw01.Elapsed.TotalSeconds > _delayTime) || eMGButton)//左焊接机上传感器复位
+                                                {
+                                                    sw01.Stop();
+                                                    GTSCard.SetDo(axisX.CardNo, 11, 1);
+                                                    break;
+                                                }
+                                                System.Threading.Thread.Sleep(100);
+                                            }
+                                        }).ContinueWith(arg => LazerDone = true);
+                                    }
+                                    stepEnum = RunStepEnum.two10;
+                                }
+                            }
+                            break;
+                        case RunStepEnum.two10:
+                            if (!PauseFlag)
+                            {
+                                if ((IsSimulate && sw.Elapsed.TotalSeconds > 1) || (!IsSimulate && LazerDone))
+                                {
+
+                                    GTSCard.SetDo(gTSCard.A1.CardNo, 13, 0);
+                                    sw.Stop();
+
+                                    //更新界面
+                                    System.Windows.Application.Current.Dispatcher.Invoke(new Action(() =>
+                                    {
+                                        aggregator.SendMessage($"Select;{curPoint.Id}", "Run");
+                                    }));
+                                    stepEnum = RunStepEnum.two11;
+                                }
+                            }
+                            break;
+                        case RunStepEnum.two11:
+                            if (!PauseFlag)
+                            {
+                                stepEnum = RunStepEnum.two03;//返回上面;NEXT
+                            }
+                            break;
+                        #endregion
+                        #region 焊接完成
+                        case RunStepEnum.three:
+                            if (!PauseFlag)
+                            {
+
+                                GTSCard.SetDo(gTSCard.A1.CardNo, 13, 0);//右吹气置位
+                                sw.Restart();
+                                stepEnum = RunStepEnum.three01_01;
+                            }
+                            break;
+                        case RunStepEnum.three01_01:
+                            if (!PauseFlag)
+                            {
+                                if (sw.Elapsed.TotalSeconds > 1 && GTSCard.GetDi(axisX.CardNo, (ushort)上大气缸复位))
+                                {
+                                    if (pLC.Connected)//复位右上气缸
+                                    {
+                                        pLC.WriteMCoil(2101, true);
+                                        pLC.WriteMCoil(2100, false);
+                                    }
+                                    sw.Stop();
+                                    stepEnum = RunStepEnum.three02;
+                                }
+                            }
+                            break;
+                        case RunStepEnum.three02:
+                            if (!PauseFlag)
+                            {
+                                GTSCard.AxisPosMove(ref axisX, rightInitPoint.X, XYRunSpeed);
+                                GTSCard.AxisPosMove(ref axisY, rightInitPoint.Y, XYRunSpeed);
+                                stepEnum = RunStepEnum.three03;
+                            }
+                            break;
+                        case RunStepEnum.three03:
+                            if (!PauseFlag)
+                            {
+                                if (GTSCard.AxisPosMoveCheckDone(axisX) && GTSCard.AxisPosMoveCheckDone(axisY))
+                                {
+                                    aggregator.SendMessage($"XYfinishInitPoint_r;true", "GlobalFlag");
+                                    GTSCard.SetDo(gTSCard.A1.CardNo, 13, 1);//复位吹气
+                                    stepEnum = RunStepEnum.three04;
+                                }
+                            }
+                            else
+                            {
+                                GTSCard.AxisStop(axisX, 0);
+                                GTSCard.AxisStop(axisY, 0);
+                                stepEnum = RunStepEnum.three02;
+                            }
+                            break;
+                        case RunStepEnum.three04:
+                            if (!PauseFlag)
+                            {
+
+                                stepEnum = RunStepEnum.one12;
+                            }
+                            break;
+                        #endregion
+                        default:
+                            break;
+                    }
+                }
+                catch { }
+                Thread.Sleep(10);
+            }
+        }
         private void XHome2(CancellationToken token)
         {
             int stepnum = 0;
-            var axisX2 = axisX;
+            var axisX1 = axisX;
             int actionCount = 0;
             AddMessage("X轴回原点中");
             while (true)
@@ -494,26 +1429,26 @@ namespace GeneralUI.ViewModels.Page.Home
                     case 3:
                         if (!PauseFlag)
                         {
-                            GTSCard.AxisHomeMove(axisX2);
+                            GTSCard.AxisHomeMove(axisX1);
                             stepnum = 4;
                         }
                         break;
                     case 4:
                         if (!PauseFlag)
                         {
-                            if (GTSCard.AxisHomeCheckDone(axisX2))
+                            if (GTSCard.AxisHomeCheckDone(axisX1))
                             {
                                 actionCount++;
                                 if (actionCount > 1)
                                 {
                                     System.Threading.Thread.Sleep(2000);
-                                    GTSCard.AxisZeroSet(axisX2);
+                                    GTSCard.AxisZeroSet(axisX1);
                                     var _leftDelta = JsonConvert.DeserializeObject<MPoint>(LeftDelta);
-                                    GTSCard.AxisPosSet(axisX2, _leftDelta.X);
-                                    GTSCard.AxisEncSet(axisX2, _leftDelta.X);
-                                    GTSCard.AxisSynchAxisPos(axisX2);
-                                    GTSCard.SetSoftLimit(axisX2);
-                                    GTSCard.ClearAlm1(axisX2);
+                                    GTSCard.AxisPosSet(axisX1, _leftDelta.X);
+                                    GTSCard.AxisEncSet(axisX1, _leftDelta.X);
+                                    GTSCard.AxisSynchAxisPos(axisX1);
+                                    GTSCard.SetSoftLimit(axisX1);
+                                    GTSCard.ClearAlm1(axisX1);
                                     XHomed = true;
                                     aggregator.SendMessage($"X2Home;{XHomed}", "GlobalFlag");
                                     AddMessage("X轴回原点完成");
@@ -521,15 +1456,15 @@ namespace GeneralUI.ViewModels.Page.Home
                                 }
                                 else
                                 {
-                                    GTSCard.AxisZeroSet(axisX2);
-                                    GTSCard.ClearAlm1(axisX2);
+                                    GTSCard.AxisZeroSet(axisX1);
+                                    GTSCard.ClearAlm1(axisX1);
                                     stepnum = 3;
                                 }
                             }
                         }
                         else
                         {
-                            GTSCard.AxisStop(axisX2, 0);
+                            GTSCard.AxisStop(axisX1, 0);
                             stepnum = 3;
                         }
                         break;
@@ -865,11 +1800,61 @@ namespace GeneralUI.ViewModels.Page.Home
                 pLC.WriteMCoil(2100, false);
             }
         }
+        private DelegateCommand<object> _executeReadyButtonCommand1;
+        public DelegateCommand<object> ExecuteReadyButtonCommand1 => _executeReadyButtonCommand1 ??= new DelegateCommand<object>((param) =>
+        {
+            GTSCard.SetDo(axisX.CardNo, 15, 1);
+            GTSCard.SetDo(axisX.CardNo, 10, 1);
+            GTSCard.SetDo(axisX.CardNo, 9, 1);
+            switch (param.ToString())
+            {
+                //J3- 19,33,32
+                //EXO 15,10,9
+                case "1":
+                    GTSCard.SetDo(axisX.CardNo, 15, 1);
+                    GTSCard.SetDo(axisX.CardNo, 10, 1);
+                    GTSCard.SetDo(axisX.CardNo, 9, 0);
+                    break;
+                case "2":
+                    GTSCard.SetDo(axisX.CardNo, 15, 1);
+                    GTSCard.SetDo(axisX.CardNo, 10, 0);
+                    GTSCard.SetDo(axisX.CardNo, 9, 1);
+                    break;
+                case "3":
+                    GTSCard.SetDo(axisX.CardNo, 15, 1);
+                    GTSCard.SetDo(axisX.CardNo, 10, 0);
+                    GTSCard.SetDo(axisX.CardNo, 9, 0);
+                    break;
+                case "4":
+                    GTSCard.SetDo(axisX.CardNo, 15, 0);
+                    GTSCard.SetDo(axisX.CardNo, 10, 1);
+                    GTSCard.SetDo(axisX.CardNo, 9, 1);
+                    break;
+                case "5":
+                    GTSCard.SetDo(axisX.CardNo, 15, 0);
+                    GTSCard.SetDo(axisX.CardNo, 10, 1);
+                    GTSCard.SetDo(axisX.CardNo, 9, 0);
+                    break;
+                case "6":
+                    GTSCard.SetDo(axisX.CardNo, 15, 0);
+                    GTSCard.SetDo(axisX.CardNo, 10, 0);
+                    GTSCard.SetDo(axisX.CardNo, 9, 1);
+                    break;
+                case "7":
+                    GTSCard.SetDo(axisX.CardNo, 15, 0);
+                    GTSCard.SetDo(axisX.CardNo, 10, 0);
+                    GTSCard.SetDo(axisX.CardNo, 9, 0);
+                    break;
+                default:
+                    break;
+            }
+        });
         void SerialPort_RxDataInd(byte[] data, uint length)
         {
             try
             {
 
+                var d4022 = pLC.ReadDRegisters(4022, 1);
                 #region 保存CSV
                 var _record = new Comparison
                 {
@@ -878,6 +1863,7 @@ namespace GeneralUI.ViewModels.Page.Home
                     Date = ultrasonicService.Date,
                     WeldingTime = ultrasonicService.WeldingTime,
                     PeakPower = ultrasonicService.PeakPower,
+                    SetActualEnergy = (int)(ultrasonicService.ActualEnergy),
                     ActualEnergy = ultrasonicService.ActualEnergy,
                     TotalAbsoluteDepth = ultrasonicService.TotalAbsoluteDepth,
                     RelativeDepth = ultrasonicService.RelativeDepth,
@@ -892,22 +1878,23 @@ namespace GeneralUI.ViewModels.Page.Home
                     Barcode = curBarcode,
                     Name = curName,
                     OperateMoment = curOperateMoment,
-                    Hand = 0,
-                    LazerDocumentIndex = curLazerDocumentIndex
+                    Hand = 1,
+                    LazerDocumentIndex = curLazerDocumentIndex,
+                    Pressure = d4022[0],
+                    Result = GTSCard.GetDi(axisX.CardNo, 12) ? "NG" : "OK"
                 };
                 AddMessage($"焊点:{curName},焊接次数:{ultrasonicService.WeldingNumber},时间:{ultrasonicService.Time},日期:{ultrasonicService.Date},焊接时间S:{ultrasonicService.WeldingTime:F3},峰值功率%:{ultrasonicService.PeakPower:F1},实际能量J:{ultrasonicService.ActualEnergy},绝对深度总值:{ultrasonicService.TotalAbsoluteDepth:F2}" +
                                      $"相对深度:{ultrasonicService.RelativeDepth:F2},相对深度总值:{ultrasonicService.TotalRelativeDepth:F2},触发压力:{ultrasonicService.TriggerPressure:F0},焊接压力:{ultrasonicService.WeldingPressure:F0},频率变化:{ultrasonicService.FrequencyChange}" +
-                                     $"设定振幅A%:{ultrasonicService.SetAmplitudeA:F0},设定振幅B:{ultrasonicService.SetAmplitudeB},实际速率:{ultrasonicService.ActualSpeed:F0}");
+                                     $"设定振幅A%:{ultrasonicService.SetAmplitudeA:F0},设定振幅B:{ultrasonicService.SetAmplitudeB},实际速率:{ultrasonicService.ActualSpeed:F0},压力:{d4022[0]},结果:{(GTSCard.GetDi(axisX.CardNo, 12) ? "NG" : "OK")}");
+
                 Task.Run(() =>
                 {
-                    Task.Run(() =>
-                    {
-                        string dirpath = Path.Combine(DataPath, CurrentPartNum, "Comparison");
-                        string barstr = MFunc.GetFromBarService(getBarcodeService);
-                        string fileName = $"{(string.IsNullOrEmpty(barstr) ? "NULL" : barstr)}_{curProductMoment}.csv";
-                        MFunc.WriteCSV(dirpath, fileName, _record);
-                    });
+                    string dirpath = Path.Combine(DataPath, CurrentPartNum, "Comparison");
+                    string barstr = MFunc.GetFromBarService(getBarcodeService);
+                    string fileName = $"{(string.IsNullOrEmpty(barstr) ? "NULL" : barstr)}_{curProductMoment}.csv";
+                    MFunc.WriteCSV(dirpath, fileName, _record);
                 });
+
                 #endregion
                 #region 保存MES
                 string jsonString = JsonConvert.SerializeObject(_record, Formatting.Indented);
@@ -917,6 +1904,102 @@ namespace GeneralUI.ViewModels.Page.Home
             catch (Exception ex)
             {
                 AddMessage(ex.Message);
+            }
+        }
+        private void MessageRecieved(MessageModel @event)
+        {
+            try
+            {
+                if (@event.Filter == "GlobalFlag")
+                {
+                    string[] str = @event.Message.Split(';');
+                    if (str.Length == 2)
+                    {
+                        switch (str[0])
+                        {
+                            case "StartButton":
+                                if (startButton != (str[1].ToUpper() == "TRUE"))
+                                {
+                                    if (str[1].ToUpper() == "TRUE")
+                                    {
+                                        AddMessage("H1 启动按钮按下！");
+                                    }
+                                    else
+                                    {
+                                        AddMessage("H1 启动按钮松开！");
+                                    }
+                                    startButton = str[1].ToUpper() == "TRUE";
+                                }
+                                break;
+                            case "ResetButton":
+                                if (resetButton != (str[1].ToUpper() == "TRUE"))
+                                {
+                                    if (str[1].ToUpper() == "TRUE")
+                                    {
+                                        AddMessage("H1 复位按钮按下！");
+                                    }
+                                    else
+                                    {
+                                        AddMessage("H1 复位按钮松开！");
+                                        pLC.WriteMCoil(3050, true);
+                                    }
+                                    resetButton = str[1].ToUpper() == "TRUE";
+                                }
+                                break;
+                            case "EMGButton":
+                                if (eMGButton != (str[1].ToUpper() == "TRUE"))
+                                {
+                                    if (str[1].ToUpper() == "TRUE")
+                                    {
+                                        AddMessage("H1 急停按钮按下！");
+                                    }
+                                    else
+                                    {
+                                        AddMessage("H1 急停按钮松开！");
+                                    }
+                                    eMGButton = str[1].ToUpper() == "TRUE";
+                                }
+                                break;
+                            case "PauseButton":
+                                {
+                                    if (str[1].ToUpper() == "TRUE")
+                                    {
+                                        AddMessage("H1 停止按钮按下！");
+                                    }
+                                    else
+                                    {
+                                        AddMessage("H1 停止按钮松开！");
+                                    }
+                                    pauseButton = str[1].ToUpper() == "TRUE";
+                                }
+                                pauseButton = str[1].ToUpper() == "TRUE";
+                                break;
+
+                            case "X1Home":
+                                X1Home = Convert.ToBoolean(str[1].ToUpper());
+                                if (X1Home)
+                                {
+                                    AddMessage("Hand 1 已到原点！");
+                                }
+                                break;
+                            case "XYfinishInitPoint":
+                                XYfinishInitPoint = Convert.ToBoolean(str[1].ToUpper());
+                                if (XYfinishInitPoint)
+                                {
+                                    AddMessage("已到初始点位！");
+                                }
+                                break;
+                        }
+                    }
+                    else
+                    {
+                        AddMessage($"消息格式错误：{str} ");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AddMessage($"消息接收错误：{ex.Message} ");
             }
         }
         #endregion

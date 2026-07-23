@@ -1,4 +1,4 @@
-﻿using GeneralMotionControlProject.Common.Services;
+﻿
 using NLog;
 using NModbus;
 using System;
@@ -10,6 +10,26 @@ using System.Threading.Tasks;
 
 namespace GeneralUI.Service
 {
+    public interface IPLCService
+    {
+        bool Connected { get; set; }
+        bool[] XCoils_X0 { get; set; }
+        bool[] ReadXCoils(int addr, int count);
+        bool[] ReadYCoils(int addr, int count);
+        void WriteYCoil(int addr, bool val);
+        ushort[] ReadDRegisters(int addr, int count);
+        void WriteSingleRegister(int addr, int value);
+        void WriteMultipleRegisters(int addr, int[] data);
+        void WriteRegisters(int addr, int[] value);
+        bool[] ReadMCoils(int addr, int count);
+        void WriteMCoil(int addr, bool val, int maxCount = 0);
+        void WriteMCoils(int addr, bool[] val);
+        float ReadFloat(int addr);
+        void WriteFloat(int addr, float value);
+        void WriteFloats(int addr, float[] value);
+        bool Connect(string ip,int port);
+        void Close();
+    }
     public class PLCService : IPLCService
     {
         private static readonly Logger logger = LogManager.GetLogger("logmain");

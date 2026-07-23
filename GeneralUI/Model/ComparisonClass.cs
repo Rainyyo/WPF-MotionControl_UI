@@ -30,6 +30,10 @@ namespace GeneralUI.Model
         /// </summary>
         public double PeakPower { get; set; }//√
         /// <summary>
+        /// 设定能量J
+        /// </summary>
+        public double SetActualEnergy { get; set; }//√
+        /// <summary>
         /// 实际能量J
         /// </summary>
         public double ActualEnergy { get; set; }//√
@@ -94,8 +98,13 @@ namespace GeneralUI.Model
         /// </summary>
         public int LazerDocumentIndex { get; set; }
         /// <summary>
-        /// 方案
+        /// PLC压力
         /// </summary>
+        public double Pressure { get; set; }
+        /// <summary>
+        /// OK/NG
+        /// </summary>
+        public string Result { get; set; }
     }
     public class ComparisonMap : ClassMap<Comparison>
     {
@@ -122,6 +131,8 @@ namespace GeneralUI.Model
             Map(m => m.SetAmplitudeA).Name("设定振幅A%");
             Map(m => m.SetAmplitudeB).Name("设定振幅B");
             Map(m => m.ActualSpeed).Name("实际速率");
+            Map(m => m.Pressure).Name("PLC压力");
+            Map(m => m.Result).Name("OK/NG结果");
         }
     }
 }

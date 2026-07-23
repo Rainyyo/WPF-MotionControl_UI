@@ -232,7 +232,11 @@ namespace GeneralUI.ViewModels.Page.Home
                 axisY = gTSCard.A2;
                 axisX1 = gTSCard.A5;
                 axisY1 = gTSCard.A6;
-               
+
+                上大气缸复位 = 1;
+                上大气缸置位 = 0;
+                下气缸复位 = 3;
+                焊接机报警信号 = 8;
 
                 LoadCameraParam();
                 LoadGlobalParams();
@@ -262,10 +266,98 @@ namespace GeneralUI.ViewModels.Page.Home
             getBarcodeService = containerProvider.Resolve<IGetBarcodeService>();
             mVisionFunctions = containerProvider.Resolve<MVisionFunctions>();
 
+            aggregator.ResgiterMessageUI(MessageRecieved, "GlobalFlag");
+
             source0 = new CancellationTokenSource();
             CancellationToken token = source0.Token;
             Task.Run(() => Run(token), token);
             AddMessage("模块1加载完成");
+
+            aggregator.ResgiterMessage(arg =>
+            {
+                try
+                {
+                    string[] strs = arg.Message.Split(';');
+                    switch (strs[0])
+                    {
+                        case "Closing":
+                            {
+                                ultrasonicService.Stop();
+                                ultrasonicService.Close();
+                                source0?.Cancel();
+                            }
+                            break;
+                        case "ReloadParam":
+                            {
+                                LoadParamFromDB(0);
+                                LoadGlobalParams();
+                            }
+                            break;
+                        case "ReloadCameraParam":
+                            {
+                                LoadCameraParam();
+                            }
+                            break;
+                        case "ErrorLock":
+                            {
+                                errLock = true;
+                            }
+                            break;
+                        case "GrabAction":
+                            {
+                                if (stepEnum == RunStepEnum.one12 && !isGrabing)
+                                {
+                                    source2 = new CancellationTokenSource();
+                                    CancellationToken token2 = source2.Token;
+                                    isGrabing = true;
+                                    Task.Run(() => GrabAction(token2), token2).ContinueWith(art =>
+                                    {
+                                        isGrabing = false;
+                                        aggregator.SendMessage("GrabActionDone", "Run");
+                                    });
+                                }
+                                else
+                                {
+                                    if (stepEnum != RunStepEnum.one12)
+                                    {
+                                        AddMessage("未复位完成，不能飞拍");
+                                    }
+                                    if (isGrabing)
+                                    {
+                                        AddMessage("飞拍进行中，不响应重复指令");
+                                    }
+                                }
+                            }
+                            break;
+                        case "CalcToken1":
+                            {
+                                calcToken = int.Parse(strs[1]);
+                            }
+                            break;
+                        case "FinishCount2":
+                            {
+                                otherFinishCount = int.Parse(strs[1]);
+                            }
+                            break;
+                        default:
+                            break;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    logger.Error(ex);
+                    AddMessage(ex.Message);
+                }
+            }, "Run");
+            aggregator.ResgiterMessage(arg =>
+            {
+                try
+                {
+                    var _record = JsonConvert.DeserializeObject<Comparison>(arg.Message);
+                    mesRecords.Add(_record);
+                }
+                catch { }
+            }, "MES2");
         }
         #region 方法
         private void AddMessage(string str)
@@ -685,6 +777,10 @@ namespace GeneralUI.ViewModels.Page.Home
                             {
                                 {
                                     AddMessage("开始工作");
+                                    System.Windows.Application.Current.Dispatcher.Invoke(new Action(() =>
+                                    {
+                                        aggregator.SendMessage("Reset", "Run");
+                                    }));
                                     curProductMoment = DateTime.Now.ToString("yyyyMMddHHmmss");
                                     ctsw.Restart();
                                     if (pLC.Connected)
@@ -1693,7 +1789,10 @@ namespace GeneralUI.ViewModels.Page.Home
                                     sw.Stop();
 
                                     //更新界面
-
+                                    System.Windows.Application.Current.Dispatcher.Invoke(new Action(() =>
+                                    {
+                                        aggregator.SendMessage($"Select;{curPoint.Id}", "Run");
+                                    }));
                                     stepEnum = RunStepEnum.two11;
                                 }
                             }
@@ -1762,19 +1861,14 @@ namespace GeneralUI.ViewModels.Page.Home
                                     {
                                         pLC.WriteMCoil(2570, true);//焊接完成
                                         pLC.WriteMCoil(2578, true);//焊机Z轴在安全位，可以流板
-                                    }
-                                    //上传MES
-                                    aggregator.SendMessage("End", "MES");
+                                    }    
                                     if (!IsSimulate)
                                     {
-                                        //var mesResult = GlobalMesInteraction.OnLdrOutApi(mesRecords.ToArray());
-                                        //AddMessage($"MES:{mesResult.Result}:{mesResult.ResultStr}");
+                                       
                                     }
                                     else
                                     {
-                                        AddMessage("空跑，不上传MES。");
-                                        //plc2520 = true;
-                                        //stepEnum = RunStepEnum.one12;
+                                        AddMessage("空跑，不上传MES。");                                       
                                     }
                                     //清空条码
 
@@ -3038,6 +3132,7 @@ namespace GeneralUI.ViewModels.Page.Home
         {
             try
             {
+                var d4018 = pLC.ReadDRegisters(4018, 1);
                 #region 保存CSV
                 var _record = new Comparison
                 {
@@ -3046,6 +3141,7 @@ namespace GeneralUI.ViewModels.Page.Home
                     Date = ultrasonicService.Date,
                     WeldingTime = ultrasonicService.WeldingTime,
                     PeakPower = ultrasonicService.PeakPower,
+                    SetActualEnergy = (int)(ultrasonicService.ActualEnergy),
                     ActualEnergy = ultrasonicService.ActualEnergy,
                     TotalAbsoluteDepth = ultrasonicService.TotalAbsoluteDepth,
                     RelativeDepth = ultrasonicService.RelativeDepth,
@@ -3062,7 +3158,12 @@ namespace GeneralUI.ViewModels.Page.Home
                     OperateMoment = curOperateMoment,
                     Hand = 0,
                     LazerDocumentIndex = curLazerDocumentIndex,
+                    Pressure = d4018[0],
+                    Result = GTSCard.GetDi(axisX.CardNo, 8) ? "NG" : "OK"
                 };
+                AddMessage($"焊点:{curName},焊接次数:{ultrasonicService.WeldingNumber},时间:{ultrasonicService.Time},日期:{ultrasonicService.Date},焊接时间S:{ultrasonicService.WeldingTime:F3},峰值功率%:{ultrasonicService.PeakPower:F1},实际能量J:{ultrasonicService.ActualEnergy},绝对深度总值:{ultrasonicService.TotalAbsoluteDepth:F2}" +
+                                       $"相对深度:{ultrasonicService.RelativeDepth:F2},相对深度总值:{ultrasonicService.TotalRelativeDepth:F2},触发压力:{ultrasonicService.TriggerPressure:F0},焊接压力:{ultrasonicService.WeldingPressure:F0},频率变化:{ultrasonicService.FrequencyChange}" +
+                                       $"设定振幅A%:{ultrasonicService.SetAmplitudeA:F0},设定振幅B:{ultrasonicService.SetAmplitudeB},实际速率:{ultrasonicService.ActualSpeed:F0},压力:{d4018[0]},结果:{(GTSCard.GetDi(axisX.CardNo, 8) ? "NG" : "OK")}");
                 AddMessage($"焊点:{curName},焊接次数:{ultrasonicService.WeldingNumber},时间:{ultrasonicService.Time},日期:{ultrasonicService.Date},焊接时间S:{ultrasonicService.WeldingTime:F3},峰值功率%:{ultrasonicService.PeakPower:F1},实际能量J:{ultrasonicService.ActualEnergy},绝对深度总值:{ultrasonicService.TotalAbsoluteDepth:F2}" +
                                        $"相对深度:{ultrasonicService.RelativeDepth:F2},相对深度总值:{ultrasonicService.TotalRelativeDepth:F2},触发压力:{ultrasonicService.TriggerPressure:F0},焊接压力:{ultrasonicService.WeldingPressure:F0},频率变化:{ultrasonicService.FrequencyChange}" +
                                        $"设定振幅A%:{ultrasonicService.SetAmplitudeA:F0},设定振幅B:{ultrasonicService.SetAmplitudeB},实际速率:{ultrasonicService.ActualSpeed:F0}");
@@ -3081,6 +3182,101 @@ namespace GeneralUI.ViewModels.Page.Home
             catch (Exception ex)
             {
                 AddMessage(ex.Message);
+            }
+        }
+        private void MessageRecieved(MessageModel @event)
+        {
+            try
+            {
+                if (@event.Filter == "GlobalFlag")
+                {
+                    string[] str = @event.Message.Split(';');
+                    if (str.Length == 2)
+                    {
+                        switch (str[0])
+                        {
+                            case "StartButton":
+                                if (startButton != (str[1].ToUpper() == "TRUE"))
+                                {
+                                    if (str[1].ToUpper() == "TRUE")
+                                    {
+                                        AddMessage("H1 启动按钮按下！");
+                                    }
+                                    else
+                                    {
+                                        AddMessage("H1 启动按钮松开！");
+                                    }
+                                    startButton = str[1].ToUpper() == "TRUE";
+                                }
+                                break;
+                            case "ResetButton":
+                                if (resetButton != (str[1].ToUpper() == "TRUE"))
+                                {
+                                    if (str[1].ToUpper() == "TRUE")
+                                    {
+                                        AddMessage("H1 复位按钮按下！");
+                                    }
+                                    else
+                                    {
+                                        AddMessage("H1 复位按钮松开！");
+                                        pLC.WriteMCoil(3050, true);
+                                    }
+                                    resetButton = str[1].ToUpper() == "TRUE";
+                                }
+                                break;
+                            case "EMGButton":
+                                if (eMGButton != (str[1].ToUpper() == "TRUE"))
+                                {
+                                    if (str[1].ToUpper() == "TRUE")
+                                    {
+                                        AddMessage("H1 急停按钮按下！");
+                                    }
+                                    else
+                                    {
+                                        AddMessage("H1 急停按钮松开！");
+                                    }
+                                    eMGButton = str[1].ToUpper() == "TRUE";
+                                }
+                                break;
+                            case "PauseButton":
+                                {
+                                    if (str[1].ToUpper() == "TRUE")
+                                    {
+                                        AddMessage("H1 停止按钮按下！");
+                                    }
+                                    else
+                                    {
+                                        AddMessage("H1 停止按钮松开！");
+                                    }
+                                    pauseButton = str[1].ToUpper() == "TRUE";
+                                }
+                                pauseButton = str[1].ToUpper() == "TRUE";
+                                break;
+                            case "XYfinishInitPoint_r":
+                                XYfinishInitPoint_r = Convert.ToBoolean(str[1].ToUpper());
+                                if (XYfinishInitPoint_r)
+                                {
+                                    AddMessage("Hand 2 已到初始位！");
+                                }
+                                else
+                                {
+                                    AddMessage("Hand 2 未到初始位！");
+                                }
+                                break;
+                            case "X2Home":
+                                X2Home = Convert.ToBoolean(str[1].ToUpper());
+                                break;
+                        }
+                    }
+                    else
+                    {
+                        AddMessage($"消息格式错误：{str} ");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AddMessage($"消息接收错误：{ex.Message} ");
             }
         }
         #endregion

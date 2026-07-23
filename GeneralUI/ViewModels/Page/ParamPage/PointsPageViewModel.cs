@@ -407,6 +407,21 @@ namespace GeneralUI.ViewModels.Page.ParamPage
                         var bheight = lwPolylinesBorder.Vertexes.Max(p => p.Position.Y) - miny;
                         BorderWidth = Math.Round(bwidth, 3);
                         BorderHeight = Math.Round(bheight, 3);
+                        using var mdb = containerProvider.Resolve<MainDbContext>();
+                        var _borderParam = mdb.GlobalParams.FirstOrDefault(param => param.Name == "BorderWidth");
+                        if (_borderParam != null)
+                        {
+                            _borderParam.Value = BorderWidth.ToString();
+                        }
+                        _borderParam = mdb.GlobalParams.FirstOrDefault(param => param.Name == "BorderHeight");
+                        if (_borderParam != null)
+                        {
+                            _borderParam.Value = BorderHeight.ToString();
+                        }
+                        if (mdb.ChangeTracker.HasChanges())
+                        {
+                            mdb.SaveChanges();
+                        }    
                         Insert? insertleftmark = dxf.Inserts.FirstOrDefault(insert => insert.Block.Name == "YD" && insert.Layer.Name == "LYD");
                         if (insertleftmark != null)
                         {
@@ -1061,7 +1076,36 @@ namespace GeneralUI.ViewModels.Page.ParamPage
                         // load file
                         DxfDocument dxf = DxfDocument.Load(ofd.FileName);
                         double lminx = 0, lminy = 0, rminx = 0, rminy = 0;
-                        Insert? myleftfirst = dxf.Inserts.FirstOrDefault(p => p.Block.Name == "YD" && p.Layer.Name == "LYD");
+                        LwPolyline lwPolylinesBorder = dxf.LwPolylines.FirstOrDefault(p => p.Layer.Name == "外框");
+                        if (lwPolylinesBorder != null)
+                        {
+                            var minx = lwPolylinesBorder.Vertexes.Min(p => p.Position.X);//载具图纸原点X
+                            var miny = lwPolylinesBorder.Vertexes.Min(p => p.Position.Y);//载具图纸原点Y
+                            var bwidth = lwPolylinesBorder.Vertexes.Max(p => p.Position.X) - minx;
+                            var bheight = lwPolylinesBorder.Vertexes.Max(p => p.Position.Y) - miny;
+                            BorderWidth = Math.Round(bwidth, 3);
+                            BorderHeight = Math.Round(bheight, 3);
+                            using var mdb = containerProvider.Resolve<MainDbContext>();
+                            var _borderParam = mdb.GlobalParams.FirstOrDefault(param => param.Name == "BorderWidth");
+                            if (_borderParam != null)
+                            {
+                                _borderParam.Value = BorderWidth.ToString();
+                            }
+                            _borderParam = mdb.GlobalParams.FirstOrDefault(param => param.Name == "BorderHeight");
+                            if (_borderParam != null)
+                            {
+                                _borderParam.Value = BorderHeight.ToString();
+                            }
+                            if (mdb.ChangeTracker.HasChanges())
+                            {
+                                mdb.SaveChanges();
+                            }
+                        }
+                        else
+                        {
+                            throw new Exception("没有外框");
+                        }
+                            Insert? myleftfirst = dxf.Inserts.FirstOrDefault(p => p.Block.Name == "YD" && p.Layer.Name == "LYD");
                         if (myleftfirst != null)
                         {
                             lminx = myleftfirst.Position.X;

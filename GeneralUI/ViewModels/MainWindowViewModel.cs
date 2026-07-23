@@ -28,8 +28,10 @@ using Prism.Services.Dialogs;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Net.Sockets;
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Threading;
@@ -214,6 +216,12 @@ namespace GeneralUI.ViewModels
                     {
                         logger.Error("PLC连接失败");
                     }
+                    //读PLC
+                    source1 = new CancellationTokenSource();
+                    CancellationToken token = source1.Token;
+
+                    Task.Run(() => Run(token), token);
+                   
                 }
                 catch (Exception ex)
                 {
@@ -799,13 +807,115 @@ namespace GeneralUI.ViewModels
                 }
             }
         }
-
         private void UpdateAuthState()
         {
             var loginstate = _authnAndAuthzService.GetLoginState();
             CurRole = loginstate.Role;
             LoginStateStr = $"{loginstate.UserName}";
             IsActive = loginstate.IsAcitve;
+        }
+        private void Run(CancellationToken token)
+        {
+            System.Threading.Thread.Sleep(1000);
+            bool startButton = false, resetButton = false, eMGButton = false, plc2530 = false, plc2520 = false, pauseButton = false, vehicielReady = false;
+            bool Exo5 = true, Exo13 = true;
+
+            while (true)
+            {
+                if (token.IsCancellationRequested)
+                {
+                    return;
+                }
+                try
+                {
+                    if (!pLC.Connected)
+                    {
+                        System.Threading.Thread.Sleep(200);
+                        continue;
+                    }
+                    /*
+                     * X3 X4 | 启动按钮
+                     * M3001 | 复位按钮
+                     *  X3 X4 | 急停按钮
+                     * M3003 | 
+                     * M3004 | 暂停[常闭]
+                     * M3005 | 载具已到位
+                     */
+                   
+                    var x0 = pLC.ReadXCoils(0, 5);
+                    if (x0 != null)
+                    {
+                        if (startButton != x0[0])
+                        {
+                            if (x0[0])
+                            {
+                                logger.Info("启动按钮按下");
+                            }
+                            else
+                            {
+                                logger.Info("启动按钮松开");
+                            }
+                            startButton = x0[0];
+                            aggregator.SendMessage($"StartButton;{startButton}", "GlobalFlag");
+                        }
+                        if (resetButton != x0[1])
+                        {
+                            if (x0[1])
+                            {
+                                logger.Info("复位按钮按下");
+                            }
+                            else
+                            {
+                                logger.Info("复位按钮松开");
+                            }
+                            resetButton = x0[1];
+                            aggregator.SendMessage($"ResetButton;{resetButton}", "GlobalFlag");
+                        }
+                        if (pauseButton != !x0[2])
+                        {
+                            if (!x0[2])
+                            {
+                                logger.Info("停止按钮按下");
+                            }
+                            else
+                            {
+                                logger.Info("停止按钮松开");
+                            }
+                            pauseButton = !x0[2];
+                            aggregator.SendMessage($"PauseButton;{pauseButton}", "GlobalFlag");
+                        }
+                    }
+
+                    var MP = pLC.ReadMCoils(2500, 96);
+                    if (MP != null)
+                    {
+                        if (eMGButton != MP[26])
+                        {
+                            if (MP[26])
+                            {
+                                logger.Info("急停按钮按下");
+                            }
+                            else
+                            {
+                                logger.Info("急停按钮松开");
+                            }
+                            eMGButton = MP[26];
+                            aggregator.SendMessage($"EMGButton;{eMGButton}", "GlobalFlag");
+                        }                    
+                    }               
+                }
+                catch (Exception ex)
+                {
+                    //PLC重连
+                    if (ex is SocketException || ex is InvalidOperationException)
+                    {
+                        pLC.Close();
+                        bool r = pLC.Connect(PlcIp);
+                        logger.Error($"PLC重连{(r ? "成功" : "失败")}");
+                    }
+                }
+                System.Threading.Thread.Sleep(200);
+            }
         }
         #endregion
     }
