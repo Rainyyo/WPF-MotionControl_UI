@@ -27,7 +27,7 @@ namespace GeneralUI.Service
         float ReadFloat(int addr);
         void WriteFloat(int addr, float value);
         void WriteFloats(int addr, float[] value);
-        bool Connect(string ip,int port);
+        bool Connect(string ip,int port=502);
         void Close();
     }
     public class PLCService : IPLCService

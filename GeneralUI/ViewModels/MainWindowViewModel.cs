@@ -41,6 +41,7 @@ using System.Windows.Input;
 using System.Xml.Linq;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+using IPLCService = GeneralUI.Service.IPLCService;
 using MessageBox = HandyControl.Controls.MessageBox;
 
 namespace GeneralUI.ViewModels
@@ -167,18 +168,16 @@ namespace GeneralUI.ViewModels
                         {
                             {
                                 int pls = servoModbus.ReadInovance(HandParam1.Station);
-                                var _leftDelta = JsonConvert.DeserializeObject<MPoint>(LeftDelta.ToString());
-                                GTSCard.AxisPosSet(axisCardService.A2, pls * axisCardService.A2.Equiv - HandParam1.AbsY + _leftDelta.Y);
-                                GTSCard.AxisEncSet(axisCardService.A2, pls * axisCardService.A2.Equiv - HandParam1.AbsY + _leftDelta.Y);
+                                GTSCard.AxisPosSet(axisCardService.A2, pls * axisCardService.A2.Equiv - HandParam1.AbsY + LeftDelta.Y);
+                                GTSCard.AxisEncSet(axisCardService.A2, pls * axisCardService.A2.Equiv - HandParam1.AbsY + LeftDelta.Y);
 
                                 GTSCard.AxisSynchAxisPos(axisCardService.A2);
                                 GTSCard.SetSoftLimit(axisCardService.A2);
                             }
                             {
                                 int pls = servoModbus.ReadInovance(HandParam2.Station);
-                                var _rightDelta = JsonConvert.DeserializeObject<MPoint>(RightDelta.ToString());
-                                GTSCard.AxisPosSet(axisCardService.A6, pls * axisCardService.A6.Equiv - HandParam2.AbsY + _rightDelta.Y);
-                                GTSCard.AxisEncSet(axisCardService.A6, pls * axisCardService.A6.Equiv - HandParam2.AbsY + _rightDelta.Y);
+                                GTSCard.AxisPosSet(axisCardService.A6, pls * axisCardService.A6.Equiv - HandParam2.AbsY + RightDelta.Y);
+                                GTSCard.AxisEncSet(axisCardService.A6, pls * axisCardService.A6.Equiv - HandParam2.AbsY + RightDelta.Y);
 
 
                                 GTSCard.AxisSynchAxisPos(axisCardService.A6);
@@ -221,7 +220,7 @@ namespace GeneralUI.ViewModels
                     CancellationToken token = source1.Token;
 
                     Task.Run(() => Run(token), token);
-                   
+
                 }
                 catch (Exception ex)
                 {
@@ -538,11 +537,11 @@ namespace GeneralUI.ViewModels
                     var defaultHandParam = new AxisParamClass
                     {
                         Hand = HandEnum.Hand1,
-                        Station=1,
+                        Station = 1,
                         AbsY = 0.0,
                         CameraIP = "192.168.100.1",
-                        UltrasonicSerialPortCOM= "COM1",
-                        ScannerIP="192.168.100.1",
+                        UltrasonicSerialPortCOM = "COM1",
+                        ScannerIP = "192.168.100.1",
                         ScannerPort = 3000
                     };
 
@@ -686,6 +685,16 @@ namespace GeneralUI.ViewModels
                         Remark = "Mrak2"
                     });
                 }
+                _mParam = maindb.GlobalParams.FirstOrDefault(m => m.Name == "Delta1");
+                if (_mParam != null)
+                {
+                    LeftDelta = JsonConvert.DeserializeObject<MPoint>(_mParam.Value);
+                }
+                _mParam = maindb.GlobalParams.FirstOrDefault(m => m.Name == "Delta2");
+                if (_mParam != null)
+                {
+                    RightDelta = JsonConvert.DeserializeObject<MPoint>(_mParam.Value);                    RightDelta = JsonConvert.DeserializeObject<MPoint>(_mParam.Value);
+                }
                 _mParam = maindb.GlobalParams.FirstOrDefault(m => m.Name.Contains("Delta"));
                 if (_mParam == null)
                 {
@@ -763,7 +772,7 @@ namespace GeneralUI.ViewModels
                         Remark = "CameraCalibLazer2"
                     });
                 }
-                
+
                 if (maindb.ChangeTracker.HasChanges())
                 {
                     maindb.SaveChanges();
@@ -841,7 +850,7 @@ namespace GeneralUI.ViewModels
                      * M3004 | 暂停[常闭]
                      * M3005 | 载具已到位
                      */
-                   
+
                     var x0 = pLC.ReadXCoils(0, 5);
                     if (x0 != null)
                     {
@@ -901,8 +910,8 @@ namespace GeneralUI.ViewModels
                             }
                             eMGButton = MP[26];
                             aggregator.SendMessage($"EMGButton;{eMGButton}", "GlobalFlag");
-                        }                    
-                    }               
+                        }
+                    }
                 }
                 catch (Exception ex)
                 {

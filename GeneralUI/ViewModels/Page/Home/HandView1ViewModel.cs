@@ -37,6 +37,7 @@ using System.Xml.Serialization;
 using ViewROI;
 using MessageBox = HandyControl.Controls.MessageBox;
 using MRec = GeneralUI.ViewModels.Dialog.MRec;
+using IPLCService = GeneralUI.Service.IPLCService;
 
 namespace GeneralUI.ViewModels.Page.Home
 {

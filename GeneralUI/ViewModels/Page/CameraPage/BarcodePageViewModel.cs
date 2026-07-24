@@ -25,6 +25,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using ViewROI;
+using IPLCService = GeneralUI.Service.IPLCService;
 
 namespace GeneralUI.ViewModels.Page.CameraPage
 {

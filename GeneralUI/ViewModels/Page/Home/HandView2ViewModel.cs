@@ -28,8 +28,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using ViewROI;
-using static System.Windows.Forms.AxHost;
-
+using IPLCService = GeneralUI.Service.IPLCService;
 namespace GeneralUI.ViewModels.Page.Home
 {
     public class HandView2ViewModel : NavigationViewModel

@@ -36,6 +36,7 @@ using System.Windows.Forms;
 using System.Windows.Shapes;
 using System.Xml.Linq;
 using MessageBox = HandyControl.Controls.MessageBox;
+using IPLCService = GeneralUI.Service.IPLCService;
 
 namespace GeneralUI.ViewModels.Page.ParamPage
 {

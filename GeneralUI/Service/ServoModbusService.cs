@@ -1,4 +1,5 @@
 ﻿using NModbus;
+using NModbus.Serial;
 using System.Diagnostics;
 using System;
 using System.IO.Ports;
@@ -40,6 +41,7 @@ namespace GeneralUI.Service
                 }
                 else
                 {
+                    
                     this.serialPort.PortName = _portName;
                     serialPort.BaudRate = 19200;
                     serialPort.DataBits = 8;
@@ -52,6 +54,7 @@ namespace GeneralUI.Service
                     this.serialPort.ReadTimeout = 500;
                     var factory = new ModbusFactory();
                     master = factory.CreateRtuMaster((NModbus.IO.IStreamResource)serialPort);
+                    //master = factory.CreateRtuMaster(serialPort);  // 扩展方法会自动转换
                     Connected = true;
                     return true;
                 }

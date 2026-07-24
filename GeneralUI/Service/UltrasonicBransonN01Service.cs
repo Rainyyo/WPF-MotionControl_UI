@@ -65,6 +65,7 @@ namespace GeneralUI.Service
         {
             try
             {
+               
                 dynamic config = JsonConvert.DeserializeObject<dynamic>(configJson);
                 StartOut = config.StartOut;//输出信号
                 RoofSensorIn = config.RoofSensorIn;//上到位传感器

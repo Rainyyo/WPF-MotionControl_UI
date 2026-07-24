@@ -13,6 +13,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Timers;
+using IPLCService = GeneralUI.Service.IPLCService;
 
 namespace GeneralUI.ViewModels.Page.ParamPage
 {
