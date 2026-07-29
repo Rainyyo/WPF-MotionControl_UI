@@ -515,7 +515,7 @@ namespace GeneralUI.ViewModels.Page.ParamPage
             if (param is AxisNormalPointDisp point)
             {
                 using var mdb = containerProvider.Resolve<MDbContext>();
-                if (MessageBox.Show($"确认示教\"{point.Name}\"吗？", "确认", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.OK)
+                if (MessageBox.Show($"确认示教\"{point.Name}\"吗？", "确认", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
                 {
                     switch (point.Name)
                     {

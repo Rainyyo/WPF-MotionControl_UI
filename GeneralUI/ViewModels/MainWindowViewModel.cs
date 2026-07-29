@@ -271,7 +271,7 @@ namespace GeneralUI.ViewModels
 
         });
         private DelegateCommand _AppClosedEventCommand;
-        public DelegateCommand AppClosedEventCommand => _AppClosedEventCommand ??= new DelegateCommand(() =>
+        public DelegateCommand AppClosedEventCommand => _AppClosedEventCommand ??= new DelegateCommand(async() =>
         {
             // TODO: 实现命令逻辑
             LoginState loginState = new LoginState()
@@ -281,6 +281,30 @@ namespace GeneralUI.ViewModels
             };
             _authnAndAuthzService.SetLoginState(loginState);
             logger.Info("软件关闭");
+            aggregator.SendMessage("Closing", "Run");
+            if (source1 != null)
+            {
+                source1.Cancel();
+            }
+            GTSCard.AxisStop(axisCardService.A1, 1);
+            GTSCard.AxisStop(axisCardService.A2, 1);
+            GTSCard.AxisStop(axisCardService.A5, 1);
+            GTSCard.AxisStop(axisCardService.A6, 1);
+            GTSCard.ServoOff(axisCardService.A1);
+            GTSCard.ServoOff(axisCardService.A2);
+            GTSCard.ServoOff(axisCardService.A5);
+            GTSCard.ServoOff(axisCardService.A6);
+            GTSCard.SetDoPort1(axisCardService.A1.CardNo, 0xFFFF);
+            leftCamera.CloseCamera();
+            rightCamera.CloseCamera();
+            if (pLC.Connected)
+            {
+                pLC.WriteYCoil(20, false);
+                pLC.WriteYCoil(21, false);
+            }
+            await Task.Delay(200);
+            servoModbus.Close();
+            pLC.Close();
 
         });
         // 侧边栏切换命令

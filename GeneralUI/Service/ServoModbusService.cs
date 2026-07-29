@@ -53,8 +53,8 @@ namespace GeneralUI.Service
                     this.serialPort.WriteTimeout = 500;
                     this.serialPort.ReadTimeout = 500;
                     var factory = new ModbusFactory();
-                    master = factory.CreateRtuMaster((NModbus.IO.IStreamResource)serialPort);
-                    //master = factory.CreateRtuMaster(serialPort);  // 扩展方法会自动转换
+                    //master = factory.CreateRtuMaster((NModbus.IO.IStreamResource)serialPort);
+                    master = factory.CreateRtuMaster(serialPort);  // 扩展方法会自动转换
                     Connected = true;
                     return true;
                 }

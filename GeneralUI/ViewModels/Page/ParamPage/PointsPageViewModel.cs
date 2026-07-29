@@ -6,6 +6,7 @@ using GeneralMotionControlProject.WPF.Extensions;
 using GeneralMotionControlProject.WPF.Services;
 using GeneralUI.Data.MainDb;
 using GeneralUI.Data.MDb;
+using GeneralUI.Model;
 using GeneralUI.Model.Display;
 using GeneralUI.Service;
 using HalconDotNet;
@@ -33,10 +34,11 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation.Provider;
 using System.Windows.Forms;
+using System.Windows.Media.Media3D;
 using System.Windows.Shapes;
 using System.Xml.Linq;
-using MessageBox = HandyControl.Controls.MessageBox;
 using IPLCService = GeneralUI.Service.IPLCService;
+using MessageBox = HandyControl.Controls.MessageBox;
 
 namespace GeneralUI.ViewModels.Page.ParamPage
 {
@@ -449,7 +451,7 @@ namespace GeneralUI.ViewModels.Page.ParamPage
                             var _rightDelta = new MPoint();
                             RightDeltaDisp.X = _rightDelta.X = Math.Round(cadx - RightMarkDisp.X, 3);
                             RightDeltaDisp.Y = _rightDelta.Y = Math.Round(cady - RightMarkDisp.Y, 3);
-                            var _param = mdb.GlobalParams.FirstOrDefault(param => param.Name == "Delta1");
+                            var _param = mdb.GlobalParams.FirstOrDefault(param => param.Name == "Delta2");
                             if (_param != null)
                             {
                                 _param.Value = JsonConvert.SerializeObject(RightDeltaDisp);
@@ -1022,10 +1024,10 @@ namespace GeneralUI.ViewModels.Page.ParamPage
                 {
                     case "LeftMark":
                         {
-                            var _leftDelta = JsonConvert.DeserializeObject<MPoint>(LeftDelta);
+                            //var _leftDelta = JsonConvert.DeserializeObject<MPoint>(LeftDelta);
                             var _leftMark = new MPoint();
-                            LeftMarkDisp.X = _leftMark.X = Math.Round(GTSCard.GetEnc(axisCardService.A1) - _leftDelta.X, 3);
-                            LeftMarkDisp.Y = _leftMark.Y = Math.Round(GTSCard.GetEnc(axisCardService.A2) - _leftDelta.Y, 3);
+                            LeftMarkDisp.X = _leftMark.X = Math.Round(GTSCard.GetEnc(axisCardService.A1) - LeftDeltaDisp.X, 3);
+                            LeftMarkDisp.Y = _leftMark.Y = Math.Round(GTSCard.GetEnc(axisCardService.A2) - LeftDeltaDisp.Y, 3);
                             var _param = mainDb.GlobalParams.FirstOrDefault(param => param.Name == "Mark1");
                             if (_param!=null)
                             {
@@ -1035,10 +1037,10 @@ namespace GeneralUI.ViewModels.Page.ParamPage
                         break;
                     case "RightMark":
                         {
-                            var _rightDelta = JsonConvert.DeserializeObject<MPoint>(RightDelta);
+                            //var _rightDelta = JsonConvert.DeserializeObject<MPoint>(RightDelta);
                             var _rightMark = new MPoint();
-                            RightMarkDisp.X = _rightMark.X = Math.Round(GTSCard.GetEnc(axisCardService.A5) - _rightDelta.X, 3);
-                            RightMarkDisp.Y = _rightMark.Y = Math.Round(GTSCard.GetEnc(axisCardService.A6) - _rightDelta.Y, 3);
+                            RightMarkDisp.X = _rightMark.X = Math.Round(GTSCard.GetEnc(axisCardService.A5) - RightDeltaDisp.X, 3);
+                            RightMarkDisp.Y = _rightMark.Y = Math.Round(GTSCard.GetEnc(axisCardService.A6) - RightDeltaDisp.Y, 3);
                             var _param = mainDb.GlobalParams.FirstOrDefault(param => param.Name == "Mark2");
                             if (_param != null)
                             {
@@ -1054,6 +1056,7 @@ namespace GeneralUI.ViewModels.Page.ParamPage
             if (mainDb.ChangeTracker.HasChanges())
             {
                 mainDb.SaveChanges();
+                LoadGlobalParams(); 
             }
         }
         async void ExecuteOpenFileCommand()
@@ -1625,7 +1628,7 @@ namespace GeneralUI.ViewModels.Page.ParamPage
             }
             if (isModified)
             {
-                aggregator.SendMessage("ReloadParam", "Run");
+                aggregator.SendMessage("ReLoadParam", "Run");
             }
         }
 
@@ -1944,6 +1947,47 @@ namespace GeneralUI.ViewModels.Page.ParamPage
                         LazerDocumentIndex = p.LazerDocumentIndex
                     });
                 });
+            }
+        }
+        void LoadGlobalParams()
+        {
+            try
+            {
+                using var mdb = containerProvider.Resolve<MainDbContext>();
+                var
+                    _mParam = mdb.GlobalParams.FirstOrDefault(m => m.Name == "Mark1");
+                if (_mParam != null)
+                {                   
+                    var MarkDisp = JsonConvert.DeserializeObject<MPoint>(_mParam.Value);
+                    LeftMarkDisp.X = MarkDisp.X;
+                    LeftMarkDisp.Y = MarkDisp.Y;
+                }
+                _mParam = mdb.GlobalParams.FirstOrDefault(m => m.Name == "Mark2");
+                if (_mParam != null)
+                {
+                    var MarkDisp = JsonConvert.DeserializeObject<MPoint>(_mParam.Value);
+                    RightMarkDisp.X = MarkDisp.X;
+                    RightMarkDisp.Y = MarkDisp.Y;
+                }
+                _mParam = mdb.GlobalParams.FirstOrDefault(m => m.Name == "Delta1");
+                if (_mParam != null)
+                {
+                  var Delta = JsonConvert.DeserializeObject<MPoint>(_mParam.Value);
+                    LeftDeltaDisp.X= Delta.X;
+                    LeftDeltaDisp.Y= Delta.Y;
+                }                
+                _mParam = mdb.GlobalParams.FirstOrDefault(m => m.Name == "Delta2");
+                if (_mParam != null)
+                {
+                    var Delta = JsonConvert.DeserializeObject<MPoint>(_mParam.Value);
+                    RightDeltaDisp.X=Delta.X;
+                    RightDeltaDisp.Y= Delta.Y;
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex);
+                MessageBox.Show(ex.Message, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
         private void JumpAction(CancellationToken token, double tartgetX, double tartgetY, AxisParm axisX, AxisParm axisY)

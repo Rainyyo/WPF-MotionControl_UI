@@ -81,11 +81,7 @@
                                 VerticalAlignment="Center"
                                 Style="{StaticResource ParamUnitTextBlockStyle}"
                                 Text="mm" />
-                            <Button
-                                Height="24"
-                                VerticalAlignment="Center"
-                                Command="{Binding GetAbsCommand}"
-                                Content="Get" />
+                           
                         </StackPanel>
                     </StackPanel>
                     <StackPanel Margin="0,1,0,0" Orientation="Horizontal">
@@ -310,7 +306,7 @@
                     <ListView.View>
                         <GridView AllowsColumnReorder="False">
                             <GridViewColumn DisplayMemberBinding="{Binding Name}" Header="名称" />
-                            <GridViewColumn Width="auto" Header="X">
+                            <GridViewColumn Width="auto" Header="X" >
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBox Text="{Binding X}">
@@ -498,7 +494,7 @@
                         <Button
                             Height="24"
                             VerticalAlignment="Center"
-                            Command="{Binding GetAbsCommand}"
+                            Command="{Binding CMD}"
                             CommandParameter="Get"
                             Content="Get" />
                     </StackPanel>

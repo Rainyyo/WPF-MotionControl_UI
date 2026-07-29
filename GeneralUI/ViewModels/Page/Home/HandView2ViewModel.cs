@@ -245,7 +245,7 @@ namespace GeneralUI.ViewModels.Page.Home
             CancellationToken token = source0.Token;
             Task.Run(() => Run(token), token);
 
-            LoadParamFromDB(1);
+            //LoadParamFromDB(1);
             AddMessage("模块2加载完成");
 
             aggregator.ResgiterMessage(arg =>
@@ -262,9 +262,11 @@ namespace GeneralUI.ViewModels.Page.Home
                                 source0?.Cancel();
                             }
                             break;
-                        case "ReloadParam":
+                        case "ReLoadParam":
                             {
+                                LoadGlobalParams();
                                 LoadParamFromDB(1);
+                                AddMessage("参数更新");
                             }
                             break;
                         case "ReloadCameraParam":
@@ -553,13 +555,13 @@ namespace GeneralUI.ViewModels.Page.Home
                 #region 安全检查
                 weldinghead_ON = !GTSCard.GetDi(axisX.CardNo, (ushort)上大气缸置位) || !GTSCard.GetDi(axisX.CardNo, (ushort)下气缸复位);
                 weldAlarm = GTSCard.GetDi(axisX.CardNo, (ushort)焊接机报警信号);
-                var X44 = pLC.ReadXCoils(36, 10);//十位*8+个位               
-                if (X44 != null)
-                {
-                    leftsafeDoor = X44[0] && X44[1] && X44[2] && X44[7];
+                //var X44 = pLC.ReadXCoils(36, 10);//十位*8+个位               
+                //if (X44 != null)
+                //{
+                //    leftsafeDoor = X44[0] && X44[1] && X44[2] && X44[7];
 
-                    rightsafeDoor = X44[3] && X44[4] && X44[5] && X44[6];
-                }
+                //    rightsafeDoor = X44[3] && X44[4] && X44[5] && X44[6];
+                //}
                 var a1status = GTSCard.GetAxisStatus(gTSCard.A5);
                 var a2status = GTSCard.GetAxisStatus(gTSCard.A6);
                 var a5status = GTSCard.GetAxisStatus(gTSCard.A1);
@@ -567,16 +569,16 @@ namespace GeneralUI.ViewModels.Page.Home
                 axisLimitOK = !a1status.FlagPosLimit && !a1status.FlagNeglimit && !a2status.FlagPosLimit && !a2status.FlagNeglimit
                     && !a5status.FlagPosLimit && !a5status.FlagNeglimit && !a6status.FlagPosLimit && !a6status.FlagNeglimit;
                 var axisDangerMove = !weldinghead_ON && (!a5status.FlagMoveEnd || !a6status.FlagMoveEnd);
-                if (LeftSafeDoor != leftsafeDoor)
-                {
-                    AddMessage($"前安全门:{(leftsafeDoor ? "关闭" : "打开")}");
-                    LeftSafeDoor = leftsafeDoor;
-                }
-                if (RightSafeDoor != rightsafeDoor)
-                {
-                    AddMessage($"后安全门:{(rightsafeDoor ? "关闭" : "打开")}");
-                    RightSafeDoor = rightsafeDoor;
-                }
+                //if (LeftSafeDoor != leftsafeDoor)
+                //{
+                //    AddMessage($"前安全门:{(leftsafeDoor ? "关闭" : "打开")}");
+                //    LeftSafeDoor = leftsafeDoor;
+                //}
+                //if (RightSafeDoor != rightsafeDoor)
+                //{
+                //    AddMessage($"后安全门:{(rightsafeDoor ? "关闭" : "打开")}");
+                //    RightSafeDoor = rightsafeDoor;
+                //}
                 if (AxisLimitOK != axisLimitOK)
                 {
                     if (XHomed && X1Home)
@@ -585,11 +587,11 @@ namespace GeneralUI.ViewModels.Page.Home
                     }
                     AxisLimitOK = axisLimitOK;
                 }
-                if (AxisDangerMove != axisDangerMove)
-                {
-                    AddMessage($"轴危险移动:{(axisDangerMove ? "发生" : "解除")},weldinghead_ON:{weldinghead_ON},a1status.FlagMoveEnd:{a1status.FlagMoveEnd},a2status.FlagMoveEnd:{a2status.FlagMoveEnd}");
-                    AxisDangerMove = axisDangerMove;
-                }
+                //if (AxisDangerMove != axisDangerMove)
+                //{
+                //    AddMessage($"轴危险移动:{(axisDangerMove ? "发生" : "解除")},weldinghead_ON:{weldinghead_ON},a1status.FlagMoveEnd:{a1status.FlagMoveEnd},a2status.FlagMoveEnd:{a2status.FlagMoveEnd}");
+                //    AxisDangerMove = axisDangerMove;
+                //}
                 var x1pos = GTSCard.GetEnc(axisX1);
                 var x2pos = GTSCard.GetEnc(axisX);
                 var _axisSafeGap = x2pos - x1pos <= XMinDist && XHomed && X1Home;
@@ -603,15 +605,15 @@ namespace GeneralUI.ViewModels.Page.Home
                     }
                     AxisSafeGap = _axisSafeGap;
                 }
-                // 
-                if (!leftsafeDoor || !rightsafeDoor || !weldinghead_ON)
-                {
-                    //GTSCard.AxisStop(gTSCard.A1, 0);
-                    //GTSCard.AxisStop(gTSCard.A2, 0);
-                }
+                //// 
+                //if (!leftsafeDoor || !rightsafeDoor || !weldinghead_ON)
+                //{
+                //    //GTSCard.AxisStop(gTSCard.A1, 0);
+                //    //GTSCard.AxisStop(gTSCard.A2, 0);
+                //}
 
                 //暂停  
-                if (pauseButton || !leftsafeDoor || !rightsafeDoor || (!axisLimitOK && XHomed && X1Home) || _axisSafeGap)//|| weldAlarm|| axisDangerMove
+                if (pauseButton || (!axisLimitOK && XHomed && X1Home) || _axisSafeGap)//|| weldAlarm|| axisDangerMove
                 {
                     pLC.WriteMCoil(2560, true);
                     PauseFlag = true;
@@ -690,7 +692,7 @@ namespace GeneralUI.ViewModels.Page.Home
                         case RunStepEnum.emg:
                             if (!eMGButton)
                             {
-                                AddMessage($"{stepEnum} 急停按钮松开，复位按钮按下，按【启动】开始");
+                                AddMessage($"急停按钮松开，等待【复位】按钮按下");
                                 stepEnum = RunStepEnum.one;
                             }
                             break;
@@ -730,7 +732,7 @@ namespace GeneralUI.ViewModels.Page.Home
                         case RunStepEnum.one02:
                             if (!PauseFlag)
                             {
-                                AddMessage($"{stepEnum} 开励磁,等待2秒。。。右");
+                                AddMessage($"{stepEnum} 开励磁,等待2秒。。。");
                                 //励磁
                                 GTSCard.ServoOn(axisX);
                                 GTSCard.ServoOn(axisY);
@@ -772,8 +774,7 @@ namespace GeneralUI.ViewModels.Page.Home
                             {
                                 if (XHomeFinishFlag)
                                 {
-                                    //AddMessage("回零结束");
-                                    AddMessage($"{stepEnum} 已到原点 右");
+                                    AddMessage("回零结束");
                                     stepEnum = RunStepEnum.one08;
                                 }
                             }
@@ -784,7 +785,7 @@ namespace GeneralUI.ViewModels.Page.Home
                         case RunStepEnum.one08:
                             if (!PauseFlag)
                             {
-                                AddMessage($"{stepEnum} 开始回初始位 右");
+                                AddMessage($"{stepEnum} 开始回初始位");
                                 //GTSCard.SetDo(axisX.CardNo, (short)UpperCylinderReset, 1);
                                 GTSCard.AxisPosMove(ref axisX, rightInitPoint.X, XYRunSpeed / 2);
                                 GTSCard.AxisPosMove(ref axisY, rightInitPoint.Y, XYRunSpeed / 2);
@@ -1604,7 +1605,7 @@ namespace GeneralUI.ViewModels.Page.Home
                 {
                     MessageBox.Show("【leftInitPoint】未查找到");
                 }
-                _pointParam = mdb.Params.FirstOrDefault(m => m.Name == "PointInit" && m.Hand == 0);
+                _pointParam = mdb.Params.FirstOrDefault(m => m.Name == "PointInit" && m.Hand == 1);
                 if (_pointParam != null)
                 {
                     rightInitPoint = JsonConvert.DeserializeObject<MPoint>(_pointParam.Value);

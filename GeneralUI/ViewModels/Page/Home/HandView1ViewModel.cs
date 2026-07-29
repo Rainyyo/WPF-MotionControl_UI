@@ -288,10 +288,11 @@ namespace GeneralUI.ViewModels.Page.Home
                                 source0?.Cancel();
                             }
                             break;
-                        case "ReloadParam":
+                        case "ReLoadParam":
                             {
                                 LoadParamFromDB(0);
                                 LoadGlobalParams();
+                                AddMessage("参数更新");
                             }
                             break;
                         case "ReloadCameraParam":
@@ -446,13 +447,13 @@ namespace GeneralUI.ViewModels.Page.Home
 
                 weldinghead_ON = !GTSCard.GetDi(axisX.CardNo, (ushort)上大气缸置位) || !GTSCard.GetDi(axisX.CardNo, (ushort)下气缸复位);
                 weldAlarm = GTSCard.GetDi(axisX.CardNo, (ushort)焊接机报警信号);
-                var X44 = pLC.ReadXCoils(36, 10);//十位*8+个位               
-                if (X44 != null)
-                {
-                    leftsafeDoor = X44[0] && X44[1] && X44[2] && X44[7];
+                //var X44 = pLC.ReadXCoils(36, 10);//十位*8+个位               
+                //if (X44 != null)
+                //{
+                //    leftsafeDoor = X44[0] && X44[1] && X44[2] && X44[7];
 
-                    rightsafeDoor = X44[3] && X44[4] && X44[5] && X44[6];
-                }
+                //    rightsafeDoor = X44[3] && X44[4] && X44[5] && X44[6];
+                //}
                 var a1status = GTSCard.GetAxisStatus(axisX);
                 var a2status = GTSCard.GetAxisStatus(axisY);
                 var a5status = GTSCard.GetAxisStatus(axisX1);
@@ -462,16 +463,16 @@ namespace GeneralUI.ViewModels.Page.Home
 
                 var axisDangerMove = !weldinghead_ON && (!a1status.FlagMoveEnd || !a2status.FlagMoveEnd);
 
-                if (LeftSafeDoor != leftsafeDoor)
-                {
-                    AddMessage($"前安全门:{(leftsafeDoor ? "关闭" : "打开")}");
-                    LeftSafeDoor = leftsafeDoor;
-                }
-                if (RightSafeDoor != rightsafeDoor)
-                {
-                    AddMessage($"后安全门:{(rightsafeDoor ? "关闭" : "打开")}");
-                    RightSafeDoor = rightsafeDoor;
-                }
+                //if (LeftSafeDoor != leftsafeDoor)
+                //{
+                //    AddMessage($"前安全门:{(leftsafeDoor ? "关闭" : "打开")}");
+                //    LeftSafeDoor = leftsafeDoor;
+                //}
+                //if (RightSafeDoor != rightsafeDoor)
+                //{
+                //    AddMessage($"后安全门:{(rightsafeDoor ? "关闭" : "打开")}");
+                //    RightSafeDoor = rightsafeDoor;
+                //}
                 if (AxisLimitOK != axisLimitOK)
                 {
                     if (XHomed && X2Home)
@@ -480,11 +481,11 @@ namespace GeneralUI.ViewModels.Page.Home
                     }
                     AxisLimitOK = axisLimitOK;
                 }
-                if (AxisDangerMove != axisDangerMove)
-                {
-                    AddMessage($"轴危险移动:{(axisDangerMove ? "发生" : "解除")},weldinghead_ON:{weldinghead_ON},a1status.FlagMoveEnd:{a1status.FlagMoveEnd},a2status.FlagMoveEnd:{a2status.FlagMoveEnd}");
-                    AxisDangerMove = axisDangerMove;
-                }
+                //if (AxisDangerMove != axisDangerMove)
+                //{
+                //    AddMessage($"轴危险移动:{(axisDangerMove ? "发生" : "解除")},weldinghead_ON:{weldinghead_ON},a1status.FlagMoveEnd:{a1status.FlagMoveEnd},a2status.FlagMoveEnd:{a2status.FlagMoveEnd}");
+                //    AxisDangerMove = axisDangerMove;
+                //}
                 var x1pos = GTSCard.GetEnc(axisX);
                 var x2pos = GTSCard.GetEnc(axisX1);
                 var _axisSafeGap = x2pos - x1pos <= XMinDist && XHomed && X2Home;
@@ -506,7 +507,7 @@ namespace GeneralUI.ViewModels.Page.Home
                 //}
 
                 //暂停 
-                if (pauseButton || (!axisLimitOK && XHomed && X2Home) || axisDangerMove || !leftsafeDoor || !rightsafeDoor)//  || !leftsafeDoor || !rightsafeDoor  || weldAlarm|| _axisSafeGap
+                if (pauseButton || (!axisLimitOK && XHomed && X2Home) || _axisSafeGap)//  || !leftsafeDoor || !rightsafeDoor  || weldAlarm|| _axisSafeGap
                 {
                     pLC.WriteMCoil(2560, true);
                     PauseFlag = true;
@@ -590,7 +591,7 @@ namespace GeneralUI.ViewModels.Page.Home
                         case RunStepEnum.emg:
                             if (!eMGButton)
                             {
-                                AddMessage($"{stepEnum} 急停按钮松开，复位按钮按下，按【启动】开始");
+                                AddMessage($"急停按钮松开，等待【复位】按钮按下");
                                 stepEnum = RunStepEnum.one;
                             }
                             break;
@@ -645,8 +646,7 @@ namespace GeneralUI.ViewModels.Page.Home
                                 {
                                     sw.Stop();
                                     GTSCard.AxisPosSet(axisX, GTSCard.GetEnc(axisX));
-                                    GTSCard.AxisPosSet(axisY, GTSCard.GetEnc(axisY));
-                                    AddMessage($"等待【M2530】盖板安全信号");
+                                    GTSCard.AxisPosSet(axisY, GTSCard.GetEnc(axisY));                                
                                     stepEnum = RunStepEnum.one06_1;
                                 }
                             }
@@ -673,7 +673,6 @@ namespace GeneralUI.ViewModels.Page.Home
                                 if (XHomeFinishFlag)
                                 {
                                     AddMessage("回零结束");
-                                    AddMessage($"{stepEnum} 已到原点 左");
                                     stepEnum = RunStepEnum.one08;
                                 }
                             }
@@ -2772,7 +2771,7 @@ namespace GeneralUI.ViewModels.Page.Home
                 {
                     MessageBox.Show("【leftInitPoint】未查找到");
                 }
-                _pointParam = mdb.Params.FirstOrDefault(m => m.Name == "PointInit" && m.Hand == 0);
+                _pointParam = mdb.Params.FirstOrDefault(m => m.Name == "PointInit" && m.Hand == 1);
                 if (_pointParam != null)
                 {
                     rightInitPoint = JsonConvert.DeserializeObject<MPoint>(_pointParam.Value);

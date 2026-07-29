@@ -1340,7 +1340,7 @@ namespace GeneralUI.ViewModels.Dialog
             }
             if (isModified)
             {
-                aggregator.SendMessage("ReloadParam", "Run");
+                aggregator.SendMessage("ReLoadParam", "Run");
             }
             aggregator.SendMessage("FocusWindow");
             CameraImage0 = null;
