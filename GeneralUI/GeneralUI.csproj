@@ -32,6 +32,8 @@
   <ItemGroup>
     <ProjectReference Include="..\GeneralMotionControlProject.Vision\GeneralMotionControlProject.Vision.csproj" />
     <ProjectReference Include="..\GeneralUI.Data\GeneralUI.Data.csproj" />
+    <ProjectReference Include="..\HalconViewer\HalconViewer.csproj" />
+    <ProjectReference Include="..\ViewROI\ViewROI.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="GeneralMotionControlProject.Axis">
@@ -49,14 +51,8 @@
     <Reference Include="halcondotnet">
       <HintPath>bin\Debug\net6.0-windows\halcondotnet.dll</HintPath>
     </Reference>
-    <Reference Include="HalconViewer">
-      <HintPath>bin\Debug\net6.0-windows\HalconViewer.dll</HintPath>
-    </Reference>
     <Reference Include="MvCamCtrl.Net">
       <HintPath>bin\Debug\net6.0-windows\MvCamCtrl.Net.dll</HintPath>
-    </Reference>
-    <Reference Include="ViewROI">
-      <HintPath>bin\Debug\net6.0-windows\ViewROI.dll</HintPath>
     </Reference>
   </ItemGroup>
   <ItemGroup>

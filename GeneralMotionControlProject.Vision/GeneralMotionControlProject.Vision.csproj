@@ -41,21 +41,17 @@
 	  <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="7.0.3" />
   </ItemGroup>
 	<ItemGroup>
+		<ProjectReference Include="..\HalconViewer\HalconViewer.csproj" />
+		<ProjectReference Include="..\ViewROI\ViewROI.csproj" />
 		<Reference Include="GeneralMotionControlProject.Common">
-		  <HintPath>..\..\..\source\repos\GeneralMotionControlProject\GeneralMotionControlProject.Common\bin\Debug\netstandard2.0\GeneralMotionControlProject.Common.dll</HintPath>
+		  <HintPath>bin\Debug\netstandard2.0\GeneralMotionControlProject.Common.dll</HintPath>
 		</Reference>
 		<Reference Include="GeneralMotionControlProject.WPF">
-		  <HintPath>..\..\..\source\repos\GeneralMotionControlProject\GeneralMotionControlProject.WPF\bin\Debug\net6.0-windows\GeneralMotionControlProject.WPF.dll</HintPath>
+		  <HintPath>bin\Debug\net6.0-windows\GeneralMotionControlProject.WPF.dll</HintPath>
 		</Reference>
 		<Reference Include="halcondotnet">
 			<HintPath>C:\Program Files\MVTec\HALCON-20.11-Steady\bin\dotnet35\halcondotnet.dll</HintPath>
 		</Reference>
-		<Reference Include="HalconViewer">
-		  <HintPath>..\GeneralUI\bin\Debug\net6.0-windows\HalconViewer.dll</HintPath>
-		</Reference>
-		<Reference Include="ViewROI">
-		  <HintPath>..\GeneralUI\bin\Debug\net6.0-windows\ViewROI.dll</HintPath>
-		</Reference>		
 	</ItemGroup>
 	<ItemGroup>
 	  <Resource Include="Assets\Vision\add-line.png" />

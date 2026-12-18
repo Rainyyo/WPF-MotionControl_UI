@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="HalconViewer.ImageViewer" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:HalconDotNet="clr-namespace:HalconDotNet;assembly=halcondotnet" xmlns:local="clr-namespace:HalconViewer">
+  <Grid>
+    <HalconDotNet:HWindowControlWPF Name="WPF_HWindow" HMouseDown="WPF_HWindow_HMouseDown" HMouseMove="WPF_HWindow_HMouseMove" HMouseUp="WPF_HWindow_HMouseUp">
+      <FrameworkElement.ContextMenu>
+        <ContextMenu Name="WPF_HWindow_ContextMenu">
+          <MenuItem Name="MenuItem_Full" Header="原比例" Click="MenuItem_Full_Click" />
+          <MenuItem Name="MenuItem_Fit" Header="适应窗口" Click="MenuItem_Fit_Click" />
+          <MenuItem Name="MenuItem_Auto_Fit" Header="自适应窗口" IsChecked="True" Click="MenuItem_Auto_Fit_Click" />
+          <MenuItem Name="MenuItem_Info_Display" Header="显示像素信息" IsChecked="False" Click="MenuItem_Info_Display_Click" />
+          <MenuItem Name="MenuItem_CenterCross_Display" Header="显示中心十字线" IsChecked="False" Click="MenuItem_CenterCross_Display_Click" />
+          <MenuItem Name="MenuItem_SaveImage" Header="保存图像" Click="MenuItem_SaveImage_Click" />
+          <MenuItem Name="MenuItem_SaveWindow" Header="保存窗口(界面大小)" Click="MenuItem_SaveWindow_Click" />
+          <MenuItem Name="MenuItem_SaveImageWindow" Header="保存窗口(图像大小)" Click="MenuItem_SaveImageWindow_Click" />
+        </ContextMenu>
+      </FrameworkElement.ContextMenu>
+    </HalconDotNet:HWindowControlWPF>
+  </Grid>
+</UserControl>
